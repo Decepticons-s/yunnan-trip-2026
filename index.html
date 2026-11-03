@@ -95,10 +95,15 @@
 
   /* ===== 照片章节 ===== */
   .plate { position: relative; min-height: 112svh; overflow: hidden; display: flex; align-items: flex-end; isolation: isolate; }
-  .plate > img { position: absolute; inset: -10% 0; width: 100%; height: 120%; object-fit: cover; z-index: -2; }
+  .plate > img, .plate > video, .summit > video { position: absolute; inset: -10% 0; width: 100%; height: 120%; object-fit: cover; z-index: -2; }
+  .spend { margin-top: 18px; font-size: 14px; color: var(--mist); }
+  .spend .latin { font-size: clamp(1.8rem, 3vw, 2.4rem); color: var(--snow); margin-right: 8px; }
+  .step .step-cost { margin-top: 10px; font-size: 14px; color: var(--mist); }
+  .inset .fig-credit { position: absolute; left: 0; right: 0; top: 100%; margin-top: 6px; font-size: 10px; text-align: right; color: rgba(243, 241, 236, .6); }
+  .inset .fig-credit a { text-decoration: none; }
   .plate::before { content: ''; position: absolute; inset: 0; z-index: -1; background: linear-gradient(180deg, rgba(11, 18, 32, .35) 0%, transparent 30%, rgba(11, 18, 32, .2) 55%, rgba(11, 18, 32, .94) 100%); }
   @supports (animation-timeline: view()) {
-    .plate > img, .summit > img { animation: drift linear both; animation-timeline: view(); animation-range: cover; }
+    .plate > img, .plate > video, .summit > video { animation: drift linear both; animation-timeline: view(); animation-range: cover; }
     @keyframes drift { from { transform: translateY(-6%); } to { transform: translateY(6%); } }
     .reveal { animation: reveal linear both; animation-timeline: view(); animation-range: entry 0% cover 35%; }
     @keyframes reveal { from { opacity: .12; transform: translateY(24px); } to { opacity: 1; transform: none; } }
@@ -115,25 +120,13 @@
   .alarm b { font-family: var(--latin); font-weight: 300; font-size: 2.6rem; line-height: 1; color: var(--gold); }
   .alarm span { font-size: 15px; }
 
-  /* 飞来寺：宽幅全景 */
-  .panorama { padding-block: clamp(110px, 18vh, 200px); position: relative; }
-  .panorama figure { margin: 0; position: relative; }
-  .panorama img { display: block; width: 100%; height: clamp(150px, 22vw, 340px); object-fit: cover; }
-  .panorama .credit { bottom: -22px; right: 0; }
-  .panorama-text { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: clamp(32px, 6vw, 96px); align-items: end; margin-top: 64px; }
-  .panorama h2 { margin: 0; font-family: var(--serif); font-weight: 300; font-size: clamp(4rem, 12vw, 10rem); line-height: 1; letter-spacing: .1em; }
-  .panorama .date { font-family: var(--latin); font-style: italic; font-size: clamp(1.3rem, 2.2vw, 1.8rem); color: var(--gold); }
-  .panorama .coord { margin-top: 14px; font-size: 1.15rem; color: rgba(243, 241, 236, .75); }
-  .panorama .story { margin: 0 0 22px; font-size: 17px; max-width: 30em; }
-
-  /* 雨崩：主图 + 冰湖小图 */
+  /* 照片小相框（右上角） */
   .inset { position: absolute; right: clamp(20px, 5vw, 72px); top: clamp(80px, 14vh, 140px); width: clamp(180px, 22vw, 320px); margin: 0; z-index: 1; transform: rotate(2deg); box-shadow: 0 30px 60px rgba(0, 0, 0, .45); }
   .inset img { display: block; width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border: 8px solid var(--snow); }
   .inset figcaption { position: absolute; left: 14px; bottom: 12px; color: var(--night); background: var(--snow); padding: 0 8px; font-size: 13px; }
 
   /* 南极洛：还没有照片 */
   .summit { position: relative; min-height: 112svh; display: flex; align-items: center; overflow: hidden; isolation: isolate; }
-  .summit > img { position: absolute; inset: -10% 0; width: 100%; height: 120%; object-fit: cover; z-index: -2; }
   .summit::before { content: ''; position: absolute; inset: 0; z-index: -1; background: linear-gradient(90deg, rgba(11, 18, 32, .9) 0%, rgba(11, 18, 32, .55) 55%, rgba(11, 18, 32, .25) 100%); }
   .summit .num { position: absolute; right: -2vw; top: 50%; transform: translateY(-50%); font-family: var(--latin); font-weight: 300; font-size: clamp(10rem, 34vw, 32rem); line-height: 1; color: transparent; -webkit-text-stroke: 1px rgba(242, 179, 91, .55); pointer-events: none; }
   .summit .wrap { position: relative; }
@@ -150,7 +143,7 @@
   .total { font-size: clamp(2.8rem, 5.4vw, 5.4rem); line-height: 1; white-space: nowrap; }
   .total small { display: block; font-family: var(--sans); font-size: 14px; color: var(--mist); margin-top: 14px; letter-spacing: .04em; }
   .rows { list-style: none; margin: 0; padding: 0; }
-  .rows li { display: grid; grid-template-columns: 4em minmax(0, 1fr) 9em; gap: 20px; align-items: center; padding: 16px 0; border-bottom: 1px solid var(--line); }
+  .rows li { display: grid; grid-template-columns: 5.2em minmax(0, 1fr) 9em; gap: 20px; align-items: center; padding: 16px 0; border-bottom: 1px solid var(--line); }
   .rows .name { font-family: var(--serif); font-size: 18px; letter-spacing: .1em; }
   .rows .track { position: relative; height: 1px; background: var(--line); }
   .rows .range { position: absolute; top: -3px; height: 7px; border-radius: 4px; background: var(--gold); opacity: .85; }
@@ -186,13 +179,13 @@
     .hud .alt { font-size: 3rem; }
     .inset { position: relative; right: auto; top: auto; width: 62%; margin: 0 0 24px 20px; }
     .plate { flex-direction: column; justify-content: flex-end; }
-    .rows li { grid-template-columns: 3.4em minmax(0, 1fr) 7.4em; gap: 12px; }
+    .rows li { grid-template-columns: 4.6em minmax(0, 1fr) 7.4em; gap: 12px; }
   }
   @media (prefers-reduced-motion: reduce) {
     .hero img { animation: none; filter: none; transform: none; }
     .hero h1 span, .hero-row { animation: none; opacity: 1; transform: none; }
     .cue { display: none; }
-    .plate > img, .summit > img, .reveal { animation: none !important; }
+    .plate > img, .plate > video, .summit > video, .reveal { animation: none !important; }
   }
 </style>
 </head>
@@ -239,171 +232,212 @@
     <div class="step" data-step="0"><div class="step-card">
       <div class="date">5 — 17 Nov</div><h3>滇西北</h3>
       <p>金沙江和澜沧江之间，一路往北、往高。金线是这次要走的路，示意，不是实际轨迹。</p>
+      <p class="step-cost">全程约 5,021–7,409 元</p>
     </div></div>
     <div class="step" data-step="1"><div class="step-card">
       <div class="date">11.05</div><h3>丽江</h3>
       <p>中午落地，海拔两千四。北边那座雪山是玉龙。第一天只买补给，早睡。</p>
+      <p class="step-cost">这一站约 890–1,070 元</p>
     </div></div>
     <div class="step" data-step="2"><div class="step-card">
       <div class="date">11.06 — 11.07</div><h3>虎跳峡</h3>
       <p>玉龙和哈巴两座雪山之间，金沙江切出的峡谷。高路走在半山腰，二十八道拐最累。</p>
+      <p class="step-cost">这一站约 276–475 元</p>
     </div></div>
     <div class="step" data-step="3"><div class="step-card">
       <div class="date">11.07</div><h3>香格里拉</h3>
       <p>上到三千三百米。早上八点半，在这里抢南极洛的票。</p>
+      <p class="step-cost">这一站约 83–150 元</p>
     </div></div>
     <div class="step" data-step="4"><div class="step-card">
       <div class="date">11.08 — 11.09</div><h3>飞来寺</h3>
       <p>正对梅里雪山。主峰卡瓦格博六千七百四十米，从来没有人登顶过。</p>
+      <p class="step-cost">这一站约 155–310 元</p>
     </div></div>
     <div class="step" data-step="5"><div class="step-card">
       <div class="date">11.09 — 11.12</div><h3>雨崩</h3>
       <p>藏在雪山怀里的村子，没有公路直通，坐接驳车再走进去。神瀑一天，冰湖一天。</p>
+      <p class="step-cost">这一站约 1,059–1,596 元（雨崩四晚，含冰湖）</p>
     </div></div>
     <div class="step" data-step="6"><div class="step-card">
       <div class="date">11.11</div><h3>冰湖</h3>
       <p>冰川下面的湖，约三千九百米。离卡瓦格博最近的一次。</p>
+      <p class="step-cost">冰湖算在雨崩里</p>
     </div></div>
     <div class="step" data-step="7"><div class="step-card">
       <div class="date">11.13 — 11.14</div><h3>南极洛</h3>
       <p>从巴迪进山，四十三道拐上到垭口，四千一百五十米。一到五号湖，这趟最高的地方。</p>
+      <p class="step-cost">这一站约 948–1,498 元</p>
     </div></div>
     <div class="step" data-step="8"><div class="step-card">
       <div class="date">11.15 — 11.17</div><h3>回到平地</h3>
       <p>香格里拉飞成都，在朋友家住两晚。十七号早上回杭州。</p>
+      <p class="step-cost">这一站约 1,310–1,810 元</p>
     </div></div>
   </div>
 </section>
 
 <!-- 丽江 -->
 <section class="plate" data-own="photos/lijiang.jpg">
-  <img src="assets/lijiang.jpg" alt="丽江古城的水车" loading="lazy">
+  <video class="bg" src="assets/video/lijiang.mp4" poster="assets/video/lijiang.jpg" muted loop playsinline preload="none" aria-hidden="true"></video>
+  <figure class="inset reveal">
+    <img src="assets/lijiang.jpg" alt="丽江古城的水车" loading="lazy">
+    <figcaption>古城的水车</figcaption>
+    <span class="fig-credit">照片：<a href="https://commons.wikimedia.org/wiki/File:Lijiang_Yunnan_Old-town-02.jpg">CEphoto, Uwe Aranas</a>，CC BY-SA 3.0</span>
+  </figure>
   <div class="plate-body wrap">
     <div class="reveal">
       <div class="date">Thu, 5 November</div>
       <h2>丽江</h2>
       <div class="coord latin">26°52′N 100°14′E　2400 m</div>
+      <div class="spend"><span class="latin">890 – 1,070</span>元，这一站</div>
     </div>
     <div class="reveal">
       <p class="story">早上的飞机，中午落地。第一天不赶路，在古城里买齐补给，早点睡，让身体先习惯两千多米。</p>
       <dl class="facts">
-        <dt>航班</dt><dd>首都航空 07:40 起飞，或长龙 09:55，约 $110–121</dd>
+        <dt>机票</dt><dd>杭州直飞丽江 790–870 元：首都航空 07:40，或长龙 09:55</dd>
+        <dt>车</dt><dd>机场大巴到古城 20–30 元</dd>
         <dt>住</dt><dd>古城青旅床位 40–100 元</dd>
+        <dt>吃</dt><dd>40–70 元</dd>
       </dl>
     </div>
   </div>
-  <span class="credit">照片：<a href="https://commons.wikimedia.org/wiki/File:Lijiang_Yunnan_Old-town-02.jpg">CEphoto, Uwe Aranas</a>，CC BY-SA 3.0</span>
+  <span class="credit">视频：<a href="https://commons.wikimedia.org/wiki/File:Lijiang,_Yunnan_The_Most_Beautiful_Fairytale_Town_in_China_(4K_UHD).webm">DuckTravel</a>，CC BY-SA 4.0</span>
 </section>
 
 <!-- 虎跳峡 -->
 <section class="plate" data-own="photos/hutiaoxia.jpg">
-  <img src="assets/hutiaoxia.jpg" alt="从高处看虎跳峡和金沙江" loading="lazy">
+  <video class="bg" src="assets/video/hutiaoxia.mp4" poster="assets/video/hutiaoxia.jpg" muted loop playsinline preload="none" aria-hidden="true"></video>
+  <figure class="inset reveal">
+    <img src="assets/hutiaoxia.jpg" alt="从高处看虎跳峡和金沙江" loading="lazy">
+    <figcaption>高路上看金沙江</figcaption>
+    <span class="fig-credit">照片：<a href="https://commons.wikimedia.org/wiki/File:Tiger_Leaping_Gorge_-_4136178649.jpg">Alexander Savin</a>，CC BY 2.0</span>
+  </figure>
   <div class="plate-body wrap">
     <div class="reveal">
       <div class="date">6 — 7 November</div>
       <h2>虎跳峡</h2>
       <div class="coord latin">27°12′N 100°07′E　2670 m</div>
+      <div class="spend"><span class="latin">276 – 475</span>元，这一站</div>
     </div>
     <div class="reveal">
       <div class="alarm"><b>8:30</b><span>11 月 7 日早上，在微信小程序「南极洛旅游」抢 11 月 14 日的票。要实名，要上传本人照片。</span></div>
       <p class="story">第一段真正的徒步。二十八道拐碎石多、坡陡，走慢一点。晚上住半山的客栈，第二天走到中峡，坐车上香格里拉。</p>
       <dl class="facts">
         <dt>门票</dt><dd>45 元，小程序买 36 元</dd>
-        <dt>车</dt><dd>丽江到桥头 30–50 元，中峡到香格里拉 50–120 元</dd>
-        <dt>住</dt><dd>茶马或中途客栈 60–120 元，香格里拉青旅 43–80 元</dd>
+        <dt>车</dt><dd>丽江到桥头 30–50 元，拼车到起点 20 元，中峡到香格里拉 50–120 元</dd>
+        <dt>住</dt><dd>茶马或中途客栈 60–120 元</dd>
+        <dt>吃</dt><dd>山里一天 80–120 元</dd>
       </dl>
     </div>
   </div>
-  <span class="credit">照片：<a href="https://commons.wikimedia.org/wiki/File:Tiger_Leaping_Gorge_-_4136178649.jpg">Alexander Savin</a>，CC BY 2.0</span>
+  <span class="credit">视频：卫星影像 Esri，地形 Mapzen，三维渲染</span>
 </section>
 
 <!-- 香格里拉 -->
 <section class="plate" data-own="photos/xianggelila.jpg">
-  <img src="assets/xianggelila.jpg" alt="香格里拉独克宗古城" loading="lazy">
+  <video class="bg" src="assets/video/xianggelila.mp4" poster="assets/video/xianggelila.jpg" muted loop playsinline preload="none" aria-hidden="true"></video>
+  <figure class="inset reveal">
+    <img src="assets/xianggelila.jpg" alt="香格里拉独克宗古城" loading="lazy">
+    <figcaption>独克宗古城</figcaption>
+    <span class="fig-credit">照片：<a href="https://commons.wikimedia.org/wiki/File:20260225_Skyline_of_Dukezong_Ancient_Town_Shangri-La_06.jpg">祝鱼贵</a>，CC BY-SA 4.0</span>
+  </figure>
   <div class="plate-body wrap">
     <div class="reveal">
       <div class="date">Sat, 7 November</div>
       <h2>香格里拉</h2>
       <div class="coord latin">27°49′N 99°42′E　3300 m</div>
+      <div class="spend"><span class="latin">83 – 150</span>元，这一站</div>
     </div>
     <div class="reveal">
       <p class="story">从峡谷里上来，海拔一下到了三千三。住独克宗古城，慢慢走，喝点热的，早点睡，第二天一早去德钦。</p>
       <dl class="facts">
         <dt>住</dt><dd>古城青旅床位 43–80 元</dd>
-        <dt>车</dt><dd>第二天坐班车经德钦到飞来寺</dd>
+        <dt>吃</dt><dd>40–70 元</dd>
       </dl>
     </div>
   </div>
-  <span class="credit">照片：<a href="https://commons.wikimedia.org/wiki/File:20260225_Skyline_of_Dukezong_Ancient_Town_Shangri-La_06.jpg">祝鱼贵</a>，CC BY-SA 4.0</span>
+  <span class="credit">视频：卫星影像 Esri，地形 Mapzen，三维渲染</span>
 </section>
 
 <!-- 飞来寺 -->
-<section class="panorama" data-own="photos/rizhaojinshan.jpg">
-  <figure class="reveal">
-    <img src="assets/meili-banner.jpg" alt="日出时的梅里雪山全景" loading="lazy">
-    <span class="credit">照片：<a href="https://commons.wikimedia.org/wiki/File:Kawagarbo_Sunrise_banner.jpg">归零者</a>，CC BY-SA 4.0</span>
+<section class="plate" data-own="photos/rizhaojinshan.jpg">
+  <video class="bg" src="assets/video/meili.mp4" poster="assets/video/meili.jpg" muted loop playsinline preload="none" aria-hidden="true"></video>
+  <figure class="inset reveal">
+    <img src="assets/kawagebo.jpg" alt="梅里雪山主峰卡瓦格博" loading="lazy">
+    <figcaption>卡瓦格博，6740 m</figcaption>
+    <span class="fig-credit">照片：<a href="https://commons.wikimedia.org/wiki/File:%E5%8D%A1%E7%93%A6%E6%A0%BC%E5%8D%9A%E5%B3%B0_-_2025-05-10_IMG_3511.jpg">瑞丽江的河水</a>，CC BY-SA 4.0</span>
   </figure>
-  <div class="panorama-text wrap">
+  <div class="plate-body wrap">
     <div class="reveal">
       <div class="date">8 — 9 November</div>
       <h2>飞来寺</h2>
       <div class="coord latin">28°26′N 98°52′E　3400 m</div>
+      <div class="spend"><span class="latin">155 – 310</span>元，这一站</div>
     </div>
     <div class="reveal">
       <p class="story">在飞来寺住一晚，只为第二天早上那几分钟：太阳先照到卡瓦格博的顶，再一点点往下，整排雪山变成金色。看完就出发去雨崩。</p>
       <dl class="facts">
-        <dt>车</dt><dd>香格里拉经德钦到飞来寺，约 65–100 元</dd>
+        <dt>车</dt><dd>香格里拉经德钦到飞来寺 65–100 元</dd>
         <dt>住</dt><dd>青旅床位 50–80 元</dd>
+        <dt>门票</dt><dd>观景台 0–60 元，可能不用</dd>
+        <dt>吃</dt><dd>40–70 元</dd>
       </dl>
     </div>
   </div>
+  <span class="credit">视频：卫星影像 Esri，地形 Mapzen，三维渲染</span>
 </section>
 
 <!-- 雨崩 -->
-<section class="plate" data-own="photos/yubeng.jpg">
-  <img src="assets/yubeng.jpg" alt="去雨崩路上的杜鹃林和雪山" loading="lazy">
-  <figure class="inset reveal" data-own="photos/binghu.jpg">
+<section class="plate" data-own="photos/binghu.jpg">
+  <video class="bg" src="assets/video/yubeng.mp4" poster="assets/video/yubeng.jpg" muted loop playsinline preload="none" aria-hidden="true"></video>
+  <figure class="inset reveal">
     <img src="assets/binghu.jpg" alt="雨崩冰湖" loading="lazy">
     <figcaption>冰湖，约 3900 m</figcaption>
+    <span class="fig-credit">照片：<a href="https://commons.wikimedia.org/wiki/File:Deqen,_Yunnan,_China_-_panoramio_(14).jpg">christiali</a>，CC BY 3.0</span>
   </figure>
   <div class="plate-body wrap">
     <div class="reveal">
       <div class="date">9 — 12 November</div>
       <h2>雨崩</h2>
       <div class="coord latin">28°23′N 98°47′E　3100 m</div>
+      <div class="spend"><span class="latin">1,059 – 1,596</span>元，这一站</div>
     </div>
     <div class="reveal">
       <p class="story">从西当坐接驳车进村，在雪山脚下住四晚。神瀑一天，冰湖一天，最后一天什么都不做，坐在村里看山。天气不好就拿休息日补走。</p>
       <dl class="facts">
-        <dt>接驳车</dt><dd>上雨崩 167 元，下雨崩 198 元，进出各一次</dd>
+        <dt>车</dt><dd>飞来寺到西当拼车 30–50 元；接驳车上雨崩 167 元、下雨崩 198 元，进出各一次</dd>
         <dt>门票</dt><dd>55 元，另加保险</dd>
-        <dt>住</dt><dd>淡季床位 80–150 元</dd>
+        <dt>住</dt><dd>四晚，淡季床位每晚 80–150 元</dd>
+        <dt>吃</dt><dd>四天，每天 80–120 元</dd>
       </dl>
     </div>
   </div>
-  <span class="credit">照片：<a href="https://commons.wikimedia.org/wiki/File:Approaching_Yubeng_through_the_Rhododendrons_-_panoramio.jpg">kimbridges</a>，CC BY-SA 3.0；冰湖：<a href="https://commons.wikimedia.org/wiki/File:Deqen,_Yunnan,_China_-_panoramio_(14).jpg">christiali</a>，CC BY 3.0</span>
+  <span class="credit">视频：卫星影像 Esri，地形 Mapzen，三维渲染</span>
 </section>
 
 <!-- 南极洛 -->
 <section class="summit" data-own="photos/nanjiluo.jpg">
-  <img src="assets/nanjiluo-3d.jpg" alt="南极洛一带的山，卫星影像三维渲染" loading="lazy">
+  <video class="bg" src="assets/video/nanjiluo.mp4" poster="assets/video/nanjiluo.jpg" muted loop playsinline preload="none" aria-hidden="true"></video>
   <div class="num" aria-hidden="true">4150</div>
   <div class="wrap">
     <div class="reveal">
       <div class="date">13 — 14 November</div>
       <h2>南极洛</h2>
-      <p class="empty-note">这张是卫星地形渲染的。真正的照片，留给自己拍。</p>
+      <div class="spend"><span class="latin">948 – 1,498</span>元，这一站</div>
+      <p class="empty-note">背景是卫星地形渲染的飞越。真正的照片，留给自己拍。</p>
     </div>
     <div class="reveal">
       <p class="story">出雨崩，经德钦到巴迪住下。第二天天不亮就起，6:10 坐景区中巴到哈知朵，走四十三道拐上去，看一到五号湖。全程基本没信号，天黑前必须下山。</p>
       <dl class="facts">
-        <dt>费用</dt><dd>498 元，其中 200 元押金下山后退</dd>
-        <dt>车</dt><dd>德钦到巴迪小巴 37 元，每天 12 点一班；拼车 60 元</dd>
+        <dt>门票</dt><dd>498 元，其中 200 元押金下山后退</dd>
+        <dt>车</dt><dd>西当到德钦 30–60 元；德钦到巴迪小巴 37 元（每天 12 点一班），拼车 60 元，一个人包车 250–300 元</dd>
         <dt>住</dt><dd>巴迪两晚，每晚 100–200 元</dd>
+        <dt>吃</dt><dd>两天，每天 80–120 元</dd>
       </dl>
     </div>
   </div>
-  <span class="credit">三维渲染：卫星影像 Esri，地形 Mapzen</span>
+  <span class="credit">视频：卫星影像 Esri，地形 Mapzen，三维渲染</span>
 </section>
 
 <!-- 回家 -->
@@ -414,12 +448,15 @@
       <div class="date">15 — 17 November</div>
       <h2>回家</h2>
       <div class="coord latin">4150 m → 10 m</div>
+      <div class="spend"><span class="latin">1,310 – 1,810</span>元，这一站</div>
     </div>
     <div class="reveal">
       <p class="story">从巴迪回香格里拉，晚上飞成都，在朋友家住两晚。一天之内从四千多米回到平原。十七号早上八点十分起飞，十点四十到杭州。</p>
       <dl class="facts">
-        <dt>航班</dt><dd>迪庆到成都约 $89–103，成都到杭州约 $81</dd>
-        <dt>住</dt><dd>成都朋友家</dd>
+        <dt>车</dt><dd>巴迪到香格里拉 100–300 元，进机场 20–40 元</dd>
+        <dt>机票</dt><dd>迪庆飞成都 600–750 元，成都飞杭州 550–650 元</dd>
+        <dt>住</dt><dd>成都朋友家，不花钱</dd>
+        <dt>吃</dt><dd>40–70 元</dd>
       </dl>
     </div>
   </div>
@@ -429,7 +466,7 @@
 <!-- 账本 -->
 <section class="ledger wrap" aria-labelledby="ledger-title">
   <h2 class="section-title" id="ledger-title">账本</h2>
-  <p class="section-lead">按攻略和平台参考价估的区间。成都住朋友家，不算在内；南极洛的 200 元押金会退回来。</p>
+  <p class="section-lead">按攻略和平台参考价估的区间，一站一站算。成都住朋友家，不算在内；南极洛的 200 元押金会退回来。按类别看：交通 2,699–3,736，住宿 713–1,380，吃饭 720–1,120，门票 589–673，杂费 300–500。</p>
   <div class="ledger-grid">
     <div class="total latin reveal">5,021 – 7,409<small>元，一个人，十三天</small></div>
     <ul class="rows reveal" id="rows"></ul>
@@ -460,13 +497,13 @@
       <h4>照片</h4>
       <ul>
         <li>日照金山、傍晚的梅里：JL Cogburn，CC BY-SA 2.0</li>
-        <li>梅里雪山全景：归零者，CC BY-SA 4.0</li>
-        <li>卡瓦格博（地图加载失败时显示）：瑞丽江的河水，CC BY-SA 4.0</li>
+        <li>卡瓦格博：瑞丽江的河水，CC BY-SA 4.0</li>
+        <li>丽江古城视频：DuckTravel，CC BY-SA 4.0</li>
         <li>丽江古城：CEphoto, Uwe Aranas，CC BY-SA 3.0</li>
         <li>独克宗古城：祝鱼贵，CC BY-SA 4.0</li>
-        <li>南极洛：用下面的卫星影像和地形数据渲染</li>
+        <li>虎跳峡、香格里拉、梅里雪山、雨崩、南极洛的背景视频：用下面的卫星影像和地形数据渲染</li>
         <li>虎跳峡：Alexander Savin，CC BY 2.0</li>
-        <li>雨崩：kimbridges，CC BY-SA 3.0；冰湖：christiali，CC BY 3.0</li>
+        <li>冰湖：christiali，CC BY 3.0</li>
       </ul>
       <p>以上照片来自 Wikimedia Commons，按原许可证使用，原图链接在各图右下角。</p>
     </div>
@@ -511,15 +548,24 @@
   document.querySelectorAll('[data-own]').forEach((box) => {
     const probe = new Image();
     probe.onload = () => {
-      box.querySelector('img').src = probe.src;
-      box.querySelector(':scope > .credit, :scope > figure > .credit')?.remove();
+      const img = box.querySelector('.inset img') || box.querySelector(':scope > img');
+      if (img) { img.src = probe.src; box.querySelector('.fig-credit')?.remove(); }
+      else box.querySelector('.inset')?.remove();
     };
     probe.src = box.dataset.own;
   });
 
+  // ---------- 背景视频 ----------
+  if (!reduce) {
+    const vio = new IntersectionObserver((es) => es.forEach(({ target: v, isIntersecting }) => {
+      if (isIntersecting) { v.preload = 'auto'; v.play().catch(() => {}); } else v.pause();
+    }), { rootMargin: '300px 0px' });
+    document.querySelectorAll('video.bg').forEach((v) => vio.observe(v));
+  }
+
   // ---------- 账本 ----------
-  const COST = [['交通', 2699, 3736], ['住宿', 713, 1380], ['吃饭', 720, 1120], ['门票', 589, 673], ['杂费', 300, 500]];
-  const MAX = 4000, fmt = (n) => n.toLocaleString('zh-CN');
+  const COST = [['丽江', 890, 1070], ['虎跳峡', 276, 475], ['香格里拉', 83, 150], ['飞来寺', 155, 310], ['雨崩', 1059, 1596], ['南极洛', 948, 1498], ['回家', 1310, 1810], ['杂费', 300, 500]];
+  const MAX = 2000, fmt = (n) => n.toLocaleString('zh-CN');
   document.getElementById('rows').innerHTML = COST.map(([n, lo, hi]) =>
     `<li><span class="name">${n}</span><span class="track" aria-hidden="true"><span class="range" style="left:${lo / MAX * 100}%;width:${(hi - lo) / MAX * 100}%"></span></span><span class="val latin">${fmt(lo)} – ${fmt(hi)}</span></li>`).join('');
 
@@ -654,7 +700,7 @@
 
   // 不支持 CSS 滚动动画的浏览器（如旧版 Safari）用 JS 做照片视差
   if (!reduce && !CSS.supports('animation-timeline: view()')) {
-    const imgs = [...document.querySelectorAll('.plate > img, .summit > img')];
+    const imgs = [...document.querySelectorAll('.plate > img, .plate > video, .summit > video')];
     const px = () => {
       for (const im of imgs) {
         const r = im.parentElement.getBoundingClientRect();

@@ -12,18 +12,6 @@
   ]
  },
  {
-  "file": "assets/meili-banner.jpg",
-  "title": "Kawagarbo Sunrise banner.jpg",
-  "page": "https://commons.wikimedia.org/wiki/File:Kawagarbo_Sunrise_banner.jpg",
-  "artist": "归零者",
-  "license": "CC BY-SA 4.0",
-  "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
-  "size": [
-   3840,
-   548
-  ]
- },
- {
   "file": "assets/kawagebo.jpg",
   "title": "卡瓦格博峰 - 2025-05-10 IMG 3511.jpg",
   "page": "https://commons.wikimedia.org/wiki/File:%E5%8D%A1%E7%93%A6%E6%A0%BC%E5%8D%9A%E5%B3%B0_-_2025-05-10_IMG_3511.jpg",
@@ -72,18 +60,6 @@
   ]
  },
  {
-  "file": "assets/yubeng.jpg",
-  "title": "Approaching Yubeng through the Rhododendrons - panoramio.jpg",
-  "page": "https://commons.wikimedia.org/wiki/File:Approaching_Yubeng_through_the_Rhododendrons_-_panoramio.jpg",
-  "artist": "kimbridges",
-  "license": "CC BY-SA 3.0",
-  "license_url": "https://creativecommons.org/licenses/by-sa/3.0",
-  "size": [
-   1600,
-   1200
-  ]
- },
- {
   "file": "assets/binghu.jpg",
   "title": "Deqen, Yunnan, China - panoramio (14).jpg",
   "page": "https://commons.wikimedia.org/wiki/File:Deqen,_Yunnan,_China_-_panoramio_(14).jpg",
@@ -102,5 +78,19 @@
   "artist": "祝鱼贵",
   "license": "CC BY-SA 4.0",
   "license_url": "https://creativecommons.org/licenses/by-sa/4.0"
+ },
+ {
+  "file": "assets/video/lijiang.mp4",
+  "title": "Lijiang, Yunnan The Most Beautiful Fairytale Town in China (4K UHD).webm",
+  "page": "https://commons.wikimedia.org/wiki/File:Lijiang,_Yunnan_The_Most_Beautiful_Fairytale_Town_in_China_(4K_UHD).webm",
+  "artist": "DuckTravel",
+  "license": "CC BY-SA 4.0",
+  "note": "1398s 起截取 9 秒，裁掉顶部水印区并缩放"
+ },
+ {
+  "file": "assets/video/{hutiaoxia,xianggelila,meili,yubeng,nanjiluo}.mp4",
+  "title": "三维地形渲染",
+  "artist": "本页自制",
+  "license": "影像 Esri World Imagery；地形 Mapzen Terrain Tiles (AWS)"
  }
 ]
