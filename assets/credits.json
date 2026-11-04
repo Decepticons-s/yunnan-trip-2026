@@ -92,5 +92,30 @@
   "title": "三维地形渲染",
   "artist": "本页自制",
   "license": "影像 Esri World Imagery；地形 Mapzen Terrain Tiles (AWS)"
+ },
+ {
+  "file": "assets/mixian.jpg",
+  "title": "云南过桥米线.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:%E4%BA%91%E5%8D%97%E8%BF%87%E6%A1%A5%E7%B1%B3%E7%BA%BF.jpg",
+  "artist": "Liuxingy",
+  "license": "CC BY-SA 4.0",
+  "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+  "size": [
+   6000,
+   4000
+  ]
+ },
+ {
+  "file": "assets/video/kunming.mp4",
+  "title": "天气回暖 越冬红嘴鸥即将飞离昆明.webm",
+  "page": "https://commons.wikimedia.org/wiki/File:%E5%A4%A9%E6%B0%94%E5%9B%9E%E6%9A%96_%E8%B6%8A%E5%86%AC%E7%BA%A2%E5%98%B4%E9%B8%A5%E5%8D%B3%E5%B0%86%E9%A3%9E%E7%A6%BB%E6%98%86%E6%98%8E.webm",
+  "artist": "中国新闻社",
+  "license": "CC BY 3.0",
+  "license_url": "https://creativecommons.org/licenses/by/3.0",
+  "size": [
+   1920,
+   1080
+  ],
+  "note": "截取 70.25–74.35 s 和 31.0–36.35 s，裁掉左上角台标"
  }
 ]

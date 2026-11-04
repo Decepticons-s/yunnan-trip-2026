@@ -4,13 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>往高处走｜2026 滇西北徒步</title>
-<meta name="description" content="2026 年 11 月，一个人从杭州出发，走虎跳峡、雨崩和南极洛，最高到海拔 4150 米。">
+<meta name="description" content="2026 年 11 月，一个人从杭州出发，经昆明，走虎跳峡、雨崩和南极洛，最高到海拔 4150 米。">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/noto-serif-sc@5.3.1/300.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/noto-sans-sc@5/400.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/cormorant-garamond@5/300.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/cormorant-garamond@5/300-italic.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/lenis@1.3.27/dist/lenis.css">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/maplibre-gl@5.16.0/dist/maplibre-gl.css">
 <style>
   :root {
     --night: #0B1220;      /* 天亮前 */
@@ -71,10 +70,8 @@
   /* ===== 飞越：3D 地形 ===== */
   .flight { position: relative; }
   .flight-stage { position: sticky; top: 0; height: 100svh; overflow: hidden; background: #05080F; }
-  #map { position: absolute; inset: 0; }
+  #fly { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
   .flight-stage::after { content: ''; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(90deg, rgba(5, 8, 15, .75) 0%, rgba(5, 8, 15, .2) 42%, transparent 60%), linear-gradient(0deg, rgba(5, 8, 15, .6), transparent 30%); }
-  .map-fallback { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: none; }
-  .no-webgl .map-fallback { display: block; }
   .hud { position: absolute; z-index: 2; right: clamp(20px, 4vw, 56px); bottom: clamp(24px, 5vh, 48px); text-align: right; pointer-events: none; }
   .hud .alt { font-size: clamp(3.4rem, 8vw, 7rem); line-height: .9; }
   .hud .alt small { font-size: .32em; margin-left: .2em; color: var(--mist); }
@@ -85,13 +82,6 @@
   .step .date { font-family: var(--latin); font-style: italic; font-size: 1.4rem; color: var(--gold); }
   .step h3 { margin: 4px 0 10px; font-family: var(--serif); font-weight: 300; font-size: clamp(2.4rem, 5vw, 4rem); line-height: 1.1; letter-spacing: .08em; text-shadow: 0 2px 24px rgba(0, 0, 0, .5); }
   .step p { margin: 0; font-size: 16px; color: rgba(243, 241, 236, .9); text-shadow: 0 1px 12px rgba(0, 0, 0, .7); }
-  .pin { display: flex; align-items: center; gap: 8px; white-space: nowrap; }
-  .pin > * { opacity: 0; transition: opacity .6s; }
-  .pin.on > * { opacity: 1; }
-  .pin i { width: 9px; height: 9px; border-radius: 50%; background: var(--gold); box-shadow: 0 0 0 3px rgba(242, 179, 91, .25), 0 0 18px rgba(242, 179, 91, .8); }
-  .pin span { font-family: var(--serif); font-size: 15px; letter-spacing: .1em; text-shadow: 0 1px 8px rgba(0, 0, 0, .9); }
-  .maplibregl-ctrl-attrib { font-size: 10px; background: rgba(0, 0, 0, .35) !important; color: rgba(255, 255, 255, .6); }
-  .maplibregl-ctrl-attrib a { color: rgba(255, 255, 255, .7); }
 
   /* ===== 照片章节 ===== */
   .plate { position: relative; min-height: 112svh; overflow: hidden; display: flex; align-items: flex-end; isolation: isolate; }
@@ -198,8 +188,8 @@
   <div class="hero-body wrap">
     <h1 aria-label="往高处走"><span>往</span><span>高</span><span>处</span><span>走</span></h1>
     <div class="hero-row">
-      <p>一个人，十三天。从杭州出发，走虎跳峡、梅里雪山下的雨崩，最后上到南极洛四千一百五十米的垭口。</p>
-      <div class="when latin">11.05 — 11.17<small id="countdown">还没出发</small></div>
+      <p>一个人，十五天。从杭州出发，先在昆明吃一天，再走虎跳峡、梅里雪山下的雨崩，最后上到南极洛四千一百五十米的垭口。</p>
+      <div class="when latin">11.07 — 11.21<small id="countdown">还没出发</small></div>
     </div>
   </div>
   <span class="cue" aria-hidden="true"></span>
@@ -210,9 +200,9 @@
 <!-- 序 -->
 <section class="prologue wrap">
   <p class="big">
-    <span class="line reveal">十一月五号，从海拔十米的杭州起飞。</span>
-    <span class="line reveal">先走金沙江边的峡谷，再去梅里雪山脚下住四晚，</span>
-    <span class="line reveal">等一次日照金山。</span>
+    <span class="line reveal">十一月七号夜里，从海拔十米的杭州起飞。</span>
+    <span class="line reveal">在昆明吃一天，再走金沙江边的峡谷，</span>
+    <span class="line reveal">去梅里雪山脚下住四晚，等一次日照金山。</span>
     <span class="line reveal">最高的那天，在四千一百五十米的湖边。</span>
   </p>
   <p class="note reveal">这一页现在是出发前的计划。回来以后，把自己拍的照片放进 photos 文件夹，它就变成这趟路的游记。</p>
@@ -221,60 +211,93 @@
 <!-- 飞越 -->
 <section class="flight" aria-label="路线：三维地形">
   <div class="flight-stage">
-    <div id="map" aria-hidden="true"></div>
-    <img class="map-fallback" src="assets/kawagebo.jpg" alt="">
+    <video id="fly" muted playsinline preload="none" poster="assets/flight/land.jpg" aria-hidden="true"></video>
     <div class="hud" aria-live="polite">
       <div class="alt latin"><span id="hud-alt">—</span><small>m</small></div>
       <div class="where" id="hud-where">滇西北</div>
     </div>
+    <span class="credit">卫星影像 Esri，地形 Mapzen，三维渲染</span>
   </div>
   <div class="steps wrap">
     <div class="step" data-step="0"><div class="step-card">
-      <div class="date">5 — 17 Nov</div><h3>滇西北</h3>
-      <p>金沙江和澜沧江之间，一路往北、往高。金线是这次要走的路，示意，不是实际轨迹。</p>
-      <p class="step-cost">全程约 5,021–7,409 元</p>
+      <div class="date">7 — 21 Nov</div><h3>滇西北</h3>
+      <p>从昆明出发，到金沙江和澜沧江之间，一路往北、往高。金线是这次要走的路，示意，不是实际轨迹。</p>
+      <p class="step-cost">全程约 5,251–8,129 元</p>
     </div></div>
     <div class="step" data-step="1"><div class="step-card">
-      <div class="date">11.05</div><h3>丽江</h3>
-      <p>中午落地，海拔两千四。北边那座雪山是玉龙。第一天只买补给，早睡。</p>
-      <p class="step-cost">这一站约 890–1,070 元</p>
+      <div class="date">11.08</div><h3>昆明</h3>
+      <p>半夜十二点半落地。睡一觉起来，米线、菌子、鲜花饼，吃一整天。海拔一千九，先适应一下。</p>
+      <p class="step-cost">这一站约 860–1,380 元，含机票</p>
     </div></div>
     <div class="step" data-step="2"><div class="step-card">
-      <div class="date">11.06 — 11.07</div><h3>虎跳峡</h3>
+      <div class="date">11.09</div><h3>丽江</h3>
+      <p>坐动车过来，三个多小时。海拔两千四，北边那座雪山是玉龙。只买补给，早睡。</p>
+      <p class="step-cost">这一站约 260–410 元</p>
+    </div></div>
+    <div class="step" data-step="3"><div class="step-card">
+      <div class="date">11.10 — 11.11</div><h3>虎跳峡</h3>
       <p>玉龙和哈巴两座雪山之间，金沙江切出的峡谷。高路走在半山腰，二十八道拐最累。</p>
       <p class="step-cost">这一站约 276–475 元</p>
     </div></div>
-    <div class="step" data-step="3"><div class="step-card">
-      <div class="date">11.07</div><h3>香格里拉</h3>
+    <div class="step" data-step="4"><div class="step-card">
+      <div class="date">11.11</div><h3>香格里拉</h3>
       <p>上到三千三百米。早上八点半，在这里抢南极洛的票。</p>
       <p class="step-cost">这一站约 83–150 元</p>
     </div></div>
-    <div class="step" data-step="4"><div class="step-card">
-      <div class="date">11.08 — 11.09</div><h3>飞来寺</h3>
+    <div class="step" data-step="5"><div class="step-card">
+      <div class="date">11.12 — 11.13</div><h3>飞来寺</h3>
       <p>正对梅里雪山。主峰卡瓦格博六千七百四十米，从来没有人登顶过。</p>
       <p class="step-cost">这一站约 155–310 元</p>
     </div></div>
-    <div class="step" data-step="5"><div class="step-card">
-      <div class="date">11.09 — 11.12</div><h3>雨崩</h3>
+    <div class="step" data-step="6"><div class="step-card">
+      <div class="date">11.13 — 11.16</div><h3>雨崩</h3>
       <p>藏在雪山怀里的村子，没有公路直通，坐接驳车再走进去。神瀑一天，冰湖一天。</p>
       <p class="step-cost">这一站约 1,059–1,596 元（雨崩四晚，含冰湖）</p>
     </div></div>
-    <div class="step" data-step="6"><div class="step-card">
-      <div class="date">11.11</div><h3>冰湖</h3>
+    <div class="step" data-step="7"><div class="step-card">
+      <div class="date">11.15</div><h3>冰湖</h3>
       <p>冰川下面的湖，约三千九百米。离卡瓦格博最近的一次。</p>
       <p class="step-cost">冰湖算在雨崩里</p>
     </div></div>
-    <div class="step" data-step="7"><div class="step-card">
-      <div class="date">11.13 — 11.14</div><h3>南极洛</h3>
+    <div class="step" data-step="8"><div class="step-card">
+      <div class="date">11.17 — 11.18</div><h3>南极洛</h3>
       <p>从巴迪进山，四十三道拐上到垭口，四千一百五十米。一到五号湖，这趟最高的地方。</p>
       <p class="step-cost">这一站约 948–1,498 元</p>
     </div></div>
-    <div class="step" data-step="8"><div class="step-card">
-      <div class="date">11.15 — 11.17</div><h3>回到平地</h3>
-      <p>香格里拉飞成都，在朋友家住两晚。十七号早上回杭州。</p>
+    <div class="step" data-step="9"><div class="step-card">
+      <div class="date">11.19 — 11.21</div><h3>回到平地</h3>
+      <p>香格里拉飞成都，在朋友家住两晚。二十一号早上回杭州。</p>
       <p class="step-cost">这一站约 1,310–1,810 元</p>
     </div></div>
   </div>
+</section>
+
+<!-- 昆明 -->
+<section class="plate" data-own="photos/kunming.jpg">
+  <video class="bg" src="assets/video/kunming.mp4" poster="assets/video/kunming.jpg" muted loop playsinline preload="none" aria-hidden="true"></video>
+  <figure class="inset reveal">
+    <img src="assets/mixian.jpg" alt="一碗过桥米线" loading="lazy">
+    <figcaption>过桥米线</figcaption>
+    <span class="fig-credit">照片：<a href="https://commons.wikimedia.org/wiki/File:%E4%BA%91%E5%8D%97%E8%BF%87%E6%A1%A5%E7%B1%B3%E7%BA%BF.jpg">Liuxingy</a>，CC BY-SA 4.0</span>
+  </figure>
+  <div class="plate-body wrap">
+    <div class="reveal">
+      <div class="date">Sun, 8 November</div>
+      <h2>昆明</h2>
+      <div class="coord latin">25°03′N 102°43′E　1890 m</div>
+      <div class="spend"><span class="latin">860 – 1,380</span>元，这一站</div>
+    </div>
+    <div class="reveal">
+      <p class="story">七号晚上八点五十从杭州起飞，半夜十二点半落地，直接去青旅睡觉。八号一整天什么都不赶，就是吃。十一月红嘴鸥刚飞回来，翠湖和滇池边都能看到。</p>
+      <dl class="facts">
+        <dt>机票</dt><dd>杭州飞昆明，已订，按 600–900 元算</dd>
+        <dt>车</dt><dd>半夜从长水机场打车进城 80–120 元</dd>
+        <dt>住</dt><dd>青旅床位两晚，每晚 40–80 元。入住日选七号，不然半夜到了没床</dd>
+        <dt>吃</dt><dd>100–200 元</dd>
+      </dl>
+    </div>
+  </div>
+  <span class="credit">视频：<a href="https://commons.wikimedia.org/wiki/File:%E5%A4%A9%E6%B0%94%E5%9B%9E%E6%9A%96_%E8%B6%8A%E5%86%AC%E7%BA%A2%E5%98%B4%E9%B8%A5%E5%8D%B3%E5%B0%86%E9%A3%9E%E7%A6%BB%E6%98%86%E6%98%8E.webm">中国新闻社</a>，CC BY 3.0，有剪裁</span>
 </section>
 
 <!-- 丽江 -->
@@ -287,16 +310,16 @@
   </figure>
   <div class="plate-body wrap">
     <div class="reveal">
-      <div class="date">Thu, 5 November</div>
+      <div class="date">Mon, 9 November</div>
       <h2>丽江</h2>
       <div class="coord latin">26°52′N 100°14′E　2400 m</div>
-      <div class="spend"><span class="latin">890 – 1,070</span>元，这一站</div>
+      <div class="spend"><span class="latin">260 – 410</span>元，这一站</div>
     </div>
     <div class="reveal">
-      <p class="story">早上的飞机，中午落地。第一天不赶路，在古城里买齐补给，早点睡，让身体先习惯两千多米。</p>
+      <p class="story">早上从昆明坐动车，三个多小时到。这天不赶路，在古城里买齐补给，早点睡，让身体先习惯两千多米。</p>
       <dl class="facts">
-        <dt>机票</dt><dd>杭州直飞丽江 790–870 元：首都航空 07:40，或长龙 09:55</dd>
-        <dt>车</dt><dd>机场大巴到古城 20–30 元</dd>
+        <dt>动车</dt><dd>昆明到丽江二等座 170–210 元，三个半到四个半小时</dd>
+        <dt>车</dt><dd>火车站到古城，公交或打车 10–30 元</dd>
         <dt>住</dt><dd>古城青旅床位 40–100 元</dd>
         <dt>吃</dt><dd>40–70 元</dd>
       </dl>
@@ -315,13 +338,13 @@
   </figure>
   <div class="plate-body wrap">
     <div class="reveal">
-      <div class="date">6 — 7 November</div>
+      <div class="date">10 — 11 November</div>
       <h2>虎跳峡</h2>
       <div class="coord latin">27°12′N 100°07′E　2670 m</div>
       <div class="spend"><span class="latin">276 – 475</span>元，这一站</div>
     </div>
     <div class="reveal">
-      <div class="alarm"><b>8:30</b><span>11 月 7 日早上，在微信小程序「南极洛旅游」抢 11 月 14 日的票。要实名，要上传本人照片。</span></div>
+      <div class="alarm"><b>8:30</b><span>11 月 11 日早上，在微信小程序「南极洛旅游」抢 11 月 18 日的票。要实名，要上传本人照片。</span></div>
       <p class="story">第一段真正的徒步。二十八道拐碎石多、坡陡，走慢一点。晚上住半山的客栈，第二天走到中峡，坐车上香格里拉。</p>
       <dl class="facts">
         <dt>门票</dt><dd>45 元，小程序买 36 元</dd>
@@ -344,7 +367,7 @@
   </figure>
   <div class="plate-body wrap">
     <div class="reveal">
-      <div class="date">Sat, 7 November</div>
+      <div class="date">Wed, 11 November</div>
       <h2>香格里拉</h2>
       <div class="coord latin">27°49′N 99°42′E　3300 m</div>
       <div class="spend"><span class="latin">83 – 150</span>元，这一站</div>
@@ -370,7 +393,7 @@
   </figure>
   <div class="plate-body wrap">
     <div class="reveal">
-      <div class="date">8 — 9 November</div>
+      <div class="date">12 — 13 November</div>
       <h2>飞来寺</h2>
       <div class="coord latin">28°26′N 98°52′E　3400 m</div>
       <div class="spend"><span class="latin">155 – 310</span>元，这一站</div>
@@ -398,7 +421,7 @@
   </figure>
   <div class="plate-body wrap">
     <div class="reveal">
-      <div class="date">9 — 12 November</div>
+      <div class="date">13 — 16 November</div>
       <h2>雨崩</h2>
       <div class="coord latin">28°23′N 98°47′E　3100 m</div>
       <div class="spend"><span class="latin">1,059 – 1,596</span>元，这一站</div>
@@ -422,7 +445,7 @@
   <div class="num" aria-hidden="true">4150</div>
   <div class="wrap">
     <div class="reveal">
-      <div class="date">13 — 14 November</div>
+      <div class="date">17 — 18 November</div>
       <h2>南极洛</h2>
       <div class="spend"><span class="latin">948 – 1,498</span>元，这一站</div>
       <p class="empty-note">背景是卫星地形渲染的飞越。真正的照片，留给自己拍。</p>
@@ -445,13 +468,13 @@
   <img src="assets/alpenglow.jpg" alt="傍晚的梅里雪山" loading="lazy">
   <div class="plate-body wrap">
     <div class="reveal">
-      <div class="date">15 — 17 November</div>
+      <div class="date">19 — 21 November</div>
       <h2>回家</h2>
       <div class="coord latin">4150 m → 10 m</div>
       <div class="spend"><span class="latin">1,310 – 1,810</span>元，这一站</div>
     </div>
     <div class="reveal">
-      <p class="story">从巴迪回香格里拉，晚上飞成都，在朋友家住两晚。一天之内从四千多米回到平原。十七号早上八点十分起飞，十点四十到杭州。</p>
+      <p class="story">从巴迪回香格里拉，晚上飞成都，在朋友家住两晚。一天之内从四千多米回到平原。二十一号早上八点十分起飞，十点四十到杭州。</p>
       <dl class="facts">
         <dt>车</dt><dd>巴迪到香格里拉 100–300 元，进机场 20–40 元</dd>
         <dt>机票</dt><dd>迪庆飞成都 600–750 元，成都飞杭州 550–650 元</dd>
@@ -466,9 +489,9 @@
 <!-- 账本 -->
 <section class="ledger wrap" aria-labelledby="ledger-title">
   <h2 class="section-title" id="ledger-title">账本</h2>
-  <p class="section-lead">按攻略和平台参考价估的区间，一站一站算。成都住朋友家，不算在内；南极洛的 200 元押金会退回来。按类别看：交通 2,699–3,736，住宿 713–1,380，吃饭 720–1,120，门票 589–673，杂费 300–500。</p>
+  <p class="section-lead">按攻略和平台参考价估的区间，一站一站算。成都住朋友家，不算在内；南极洛的 200 元押金会退回来。按类别看：交通 2,749–4,096，住宿 793–1,540，吃饭 820–1,320，门票 589–673，杂费 300–500。</p>
   <div class="ledger-grid">
-    <div class="total latin reveal">5,021 – 7,409<small>元，一个人，十三天</small></div>
+    <div class="total latin reveal">5,251 – 8,129<small>元，一个人，十五天</small></div>
     <ul class="rows reveal" id="rows"></ul>
   </div>
 </section>
@@ -478,13 +501,14 @@
   <h2 class="section-title" id="todo-title">出发前</h2>
   <p class="section-lead">勾选会保存在这台设备的浏览器里。</p>
   <ul class="todo" id="todo-list">
-    <li><label><input type="checkbox" value="fly-ljg"><span>订杭州飞丽江的机票</span><span class="due latin">11.05</span></label></li>
-    <li><label><input type="checkbox" value="fly-ctu"><span>订迪庆飞成都的机票</span><span class="due latin">11.15</span></label></li>
-    <li><label><input type="checkbox" value="fly-hgh"><span>订成都飞杭州的机票</span><span class="due latin">11.17</span></label></li>
-    <li><label><input type="checkbox" value="njl-ticket"><span>早上 8:30 抢南极洛 11 月 14 日的票</span><span class="due latin">11.07</span></label></li>
+    <li><label><input type="checkbox" value="km-bed"><span>订昆明的青旅两晚，入住日选 11 月 7 日，半夜才到</span><span class="due latin">11.07</span></label></li>
+    <li><label><input type="checkbox" value="km-train"><span>买昆明到丽江的动车票</span><span class="due latin">11.09</span></label></li>
+    <li><label><input type="checkbox" value="fly-ctu"><span>订迪庆飞成都的机票</span><span class="due latin">11.19</span></label></li>
+    <li><label><input type="checkbox" value="fly-hgh"><span>订成都飞杭州的机票</span><span class="due latin">11.21</span></label></li>
+    <li><label><input type="checkbox" value="njl-ticket"><span>早上 8:30 抢南极洛 11 月 18 日的票</span><span class="due latin">11.11</span></label></li>
     <li><label><input type="checkbox" value="yb-bed"><span>订雨崩床位，问清西当接驳车现在怎么坐</span><span class="due">出发前</span></label></li>
     <li><label><input type="checkbox" value="bd-stay"><span>订巴迪住宿，问能不能送到南极洛游客中心</span><span class="due">出发前</span></label></li>
-    <li><label><input type="checkbox" value="friend"><span>告诉成都的朋友 11 月 15 日晚上到</span><span class="due">出发前</span></label></li>
+    <li><label><input type="checkbox" value="friend"><span>告诉成都的朋友 11 月 19 日晚上到</span><span class="due">出发前</span></label></li>
     <li><label><input type="checkbox" value="gear"><span>头灯、登山杖、羽绒服、充电宝、身份证</span><span class="due">出发前</span></label></li>
   </ul>
   <p class="todo-count" id="todo-count"></p>
@@ -498,6 +522,8 @@
       <ul>
         <li>日照金山、傍晚的梅里：JL Cogburn，CC BY-SA 2.0</li>
         <li>卡瓦格博：瑞丽江的河水，CC BY-SA 4.0</li>
+        <li>昆明红嘴鸥视频：中国新闻社，CC BY 3.0，截取两段并裁掉台标</li>
+        <li>过桥米线：Liuxingy，CC BY-SA 4.0</li>
         <li>丽江古城视频：DuckTravel，CC BY-SA 4.0</li>
         <li>丽江古城：CEphoto, Uwe Aranas，CC BY-SA 3.0</li>
         <li>独克宗古城：祝鱼贵，CC BY-SA 4.0</li>
@@ -510,7 +536,7 @@
     <div>
       <h4>地图和数据</h4>
       <ul>
-        <li>卫星影像：Esri World Imagery；地形：Mapzen Terrain Tiles（AWS）；渲染：MapLibre</li>
+        <li>卫星影像：Esri World Imagery；地形：Mapzen Terrain Tiles（AWS）；用 MapLibre 预先渲染成视频</li>
         <li>路线是示意，不是实际轨迹；海拔和价格都是约数，2026 年 11 月 3 日整理</li>
       </ul>
       <h4>参考</h4>
@@ -524,7 +550,6 @@
 </footer>
 
 <script src="https://cdn.jsdelivr.net/npm/lenis@1.3.27/dist/lenis.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/maplibre-gl@5.16.0/dist/maplibre-gl.js"></script>
 <script>
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -538,7 +563,7 @@
   // ---------- 倒计时 ----------
   (function () {
     const el = document.getElementById('countdown');
-    const start = new Date('2026-11-05T07:40:00+08:00'), end = new Date('2026-11-17T10:40:00+08:00'), now = new Date();
+    const start = new Date('2026-11-07T20:50:00+08:00'), end = new Date('2026-11-21T10:40:00+08:00'), now = new Date();
     if (now < start) el.textContent = `还有 ${Math.ceil((start - now) / 864e5)} 天出发`;
     else if (now <= end) el.textContent = `在路上，第 ${Math.floor((now - start) / 864e5) + 1} 天`;
     else el.textContent = '已经回来了';
@@ -564,7 +589,7 @@
   }
 
   // ---------- 账本 ----------
-  const COST = [['丽江', 890, 1070], ['虎跳峡', 276, 475], ['香格里拉', 83, 150], ['飞来寺', 155, 310], ['雨崩', 1059, 1596], ['南极洛', 948, 1498], ['回家', 1310, 1810], ['杂费', 300, 500]];
+  const COST = [['昆明', 860, 1380], ['丽江', 260, 410], ['虎跳峡', 276, 475], ['香格里拉', 83, 150], ['飞来寺', 155, 310], ['雨崩', 1059, 1596], ['南极洛', 948, 1498], ['回家', 1310, 1810], ['杂费', 300, 500]];
   const MAX = 2000, fmt = (n) => n.toLocaleString('zh-CN');
   document.getElementById('rows').innerHTML = COST.map(([n, lo, hi]) =>
     `<li><span class="name">${n}</span><span class="track" aria-hidden="true"><span class="range" style="left:${lo / MAX * 100}%;width:${(hi - lo) / MAX * 100}%"></span></span><span class="val latin">${fmt(lo)} – ${fmt(hi)}</span></li>`).join('');
@@ -585,118 +610,54 @@
   count();
 
   // ---------- 三维飞越 ----------
-  const P = {
-    lijiang: [100.2353, 26.8739], hutiaoxia: [100.1206, 27.2044], xgll: [99.7076, 27.8105], feilaisi: [98.8803, 28.4463],
-    yubeng: [98.788, 28.386], shenpu: [98.7549, 28.3671], binghu: [98.7472, 28.4080], badi: [99.0051, 27.8724],
-    nanjiluo: [98.8856, 27.9213], chengdu: [104.0657, 30.6595],
-  };
-  const LABEL = { lijiang: '丽江', hutiaoxia: '虎跳峡', xgll: '香格里拉', feilaisi: '飞来寺', yubeng: '雨崩', shenpu: '神瀑', binghu: '冰湖', badi: '巴迪', nanjiluo: '南极洛', chengdu: '成都' };
-  const ROUTE = ['lijiang', 'hutiaoxia', 'xgll', 'feilaisi', 'yubeng', 'shenpu', 'yubeng', 'binghu', 'yubeng', 'feilaisi', 'badi', 'nanjiluo', 'badi', 'xgll', 'chengdu'];
-  // 每一步：镜头、路线画到第几个点、显示的海拔
+  // 用 tools/flight 预先渲染好的视频，滚动时拖进度；不在浏览器里实时加载卫星瓦片
   const STEPS = [
-    { cam: { center: [99.55, 27.62], zoom: 7.7, pitch: 38, bearing: -12 }, upto: 0, alt: null, where: '滇西北' },
-    { cam: { center: [100.21, 26.98], zoom: 10.3, pitch: 62, bearing: 4 }, upto: 1, alt: 2400, where: '丽江，看向玉龙雪山' },
-    { cam: { center: [100.115, 27.205], zoom: 11.6, pitch: 64, bearing: 48 }, upto: 2, alt: 2670, where: '虎跳峡高路' },
-    { cam: { center: [99.70, 27.84], zoom: 10.6, pitch: 50, bearing: -24 }, upto: 3, alt: 3300, where: '香格里拉' },
-    { cam: { center: [98.78, 28.44], zoom: 10.9, pitch: 66, bearing: 268 }, upto: 4, alt: 3400, where: '飞来寺，对面是卡瓦格博 6740 m' },
-    { cam: { center: [98.775, 28.395], zoom: 11.8, pitch: 64, bearing: 300 }, upto: 7, alt: 3100, where: '雨崩村' },
-    { cam: { center: [98.737, 28.414], zoom: 12.4, pitch: 66, bearing: 292 }, upto: 8, alt: 3900, where: '冰湖' },
-    { cam: { center: [98.915, 27.915], zoom: 11.6, pitch: 64, bearing: 282 }, upto: 12, alt: 4150, where: '南极洛垭口' },
-    { cam: { center: [101.6, 29.0], zoom: 6.5, pitch: 0, bearing: 0 }, upto: 15, alt: 500, where: '成都' },
+    { alt: null, where: '滇西北' },
+    { alt: 1890, where: '昆明，南边是滇池' },
+    { alt: 2400, where: '丽江，看向玉龙雪山' },
+    { alt: 2670, where: '虎跳峡高路' },
+    { alt: 3300, where: '香格里拉' },
+    { alt: 3400, where: '飞来寺，对面是卡瓦格博 6740 m' },
+    { alt: 3100, where: '雨崩村' },
+    { alt: 3900, where: '冰湖' },
+    { alt: 4150, where: '南极洛垭口' },
+    { alt: 500, where: '成都' },
   ];
-
-  const hudAlt = document.getElementById('hud-alt'), hudWhere = document.getElementById('hud-where');
-
-  let map = null;
-  try {
-    if (!window.maplibregl || !document.createElement('canvas').getContext('webgl2')) throw new Error('no webgl');
-    map = new maplibregl.Map({
-      container: 'map', interactive: false, attributionControl: { compact: true }, maxPitch: 80,
-      ...STEPS[0].cam,
-      style: {
-        version: 8,
-        sources: {
-          sat: { type: 'raster', tileSize: 256, maxzoom: 17, attribution: 'Imagery © Esri',
-                 tiles: ['https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}'] },
-          dem: { type: 'raster-dem', encoding: 'terrarium', tileSize: 256, maxzoom: 12, attribution: 'Terrain © Mapzen, AWS',
-                 tiles: ['https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png'] },
-          route: { type: 'geojson', data: { type: 'FeatureCollection', features: [] } },
-          full: { type: 'geojson', data: { type: 'Feature', geometry: { type: 'LineString', coordinates: ROUTE.map((k) => P[k]) } } },
-        },
-        layers: [
-          { id: 'bg', type: 'background', paint: { 'background-color': '#0B1220' } },
-          { id: 'sat', type: 'raster', source: 'sat', paint: { 'raster-saturation': -0.15, 'raster-contrast': 0.12, 'raster-brightness-max': 0.92 } },
-          { id: 'full', type: 'line', source: 'full', paint: { 'line-color': '#F3F1EC', 'line-opacity': 0.28, 'line-width': 1.2, 'line-dasharray': [2, 3] } },
-          { id: 'glow', type: 'line', source: 'route', layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': '#F2B35B', 'line-width': 9, 'line-blur': 8, 'line-opacity': 0.45 } },
-          { id: 'route', type: 'line', source: 'route', layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': '#FFD58F', 'line-width': 2.4 } },
-        ],
-        terrain: { source: 'dem', exaggeration: 1.25 },
-        sky: { 'sky-color': '#1C2A4D', 'horizon-color': '#E7A970', 'fog-color': '#0B1220', 'sky-horizon-blend': 0.7, 'horizon-fog-blend': 0.6, 'fog-ground-blend': 0.55, 'atmosphere-blend': 0 },
-      },
-    });
-  } catch (e) {
-    document.querySelector('.flight-stage').classList.add('no-webgl');
-  }
-
-  const pins = {};
-  if (map) {
-    for (const k of Object.keys(P)) {
-      const el = document.createElement('div');
-      el.className = 'pin'; el.innerHTML = `<i></i><span>${LABEL[k]}</span>`;
-      pins[k] = new maplibregl.Marker({ element: el, anchor: 'left' }).setLngLat(P[k]).addTo(map);
-    }
-  }
-
-  // 镜头跟着滚动走：s 是当前滚到第几张卡片（小数）。两张卡片之间插值镜头，
-  // 每张卡片前后各停留一段留给读字；两地相隔远时中途把镜头拉高，像 flyTo。
+  // 两张卡片之间：停留 HOLD 帧、移动 MOVE 帧、再停留 HOLD 帧，和 tools/flight/render.mjs 一致
+  const HOLD = 4, MOVE = 36, PER = 2 * HOLD + MOVE, FPS = 24;
+  const frameAt = (s) => {
+    const i = Math.min(Math.floor(s), STEPS.length - 2), u = s - i;
+    return i * PER + (u < 0.3 ? u / 0.3 * HOLD : u < 0.7 ? HOLD + (u - 0.3) / 0.4 * MOVE : HOLD + MOVE + (u - 0.7) / 0.3 * HOLD);
+  };
   const lerp = (a, b, t) => a + (b - a) * t;
   const ease = (t) => t * t * (3 - 2 * t);
-  function camAt(s) {
-    const i = Math.min(Math.floor(s), STEPS.length - 2);
-    const t = ease(Math.min(1, Math.max(0, (s - i - 0.3) / 0.4)));
-    const A = STEPS[i].cam, B = STEPS[i + 1].cam;
-    const d = Math.hypot(B.center[0] - A.center[0], B.center[1] - A.center[1]);
-    const lift = Math.max(0, Math.min(3, Math.log2(d / 0.08))) * 0.9;
-    const db = ((B.bearing - A.bearing + 540) % 360) - 180;
-    return { i, t, cam: {
-      center: [lerp(A.center[0], B.center[0], t), lerp(A.center[1], B.center[1], t)],
-      zoom: lerp(A.zoom, B.zoom, t) - lift * Math.sin(Math.PI * t),
-      pitch: lerp(A.pitch, B.pitch, t),
-      bearing: A.bearing + db * t + s * 5,   // 一直随滚动慢慢转，停留时画面也在动
-    } };
-  }
-  // 路线画到第 c 个点（小数：最后一段画一部分）
-  function routeTo(c) {
-    const n = Math.floor(c), f = c - n, pts = ROUTE.slice(0, n).map((k) => P[k]);
-    if (n > 0 && n < ROUTE.length && f > 0) { const a = P[ROUTE[n - 1]], b = P[ROUTE[n]]; pts.push([lerp(a[0], b[0], f), lerp(a[1], b[1], f)]); }
-    return pts;
-  }
+
+  const hudAlt = document.getElementById('hud-alt'), hudWhere = document.getElementById('hud-where');
+  const fly = document.getElementById('fly'), clip = `assets/flight/${innerHeight > innerWidth ? 'port' : 'land'}`;
+  fly.poster = clip + '.jpg';
+  // 整段先下载到内存，拖动时就不用再等网络
+  addEventListener('load', () => fetch(clip + '.mp4').then((r) => (r.ok ? r.blob() : Promise.reject(r.status))).then((b) => {
+    fly.src = URL.createObjectURL(b);
+    fly.play().then(() => fly.pause(), () => {});   // iOS 要先播放一下才会解码画面
+  }).catch(() => {}));
 
   const firstStep = document.querySelector('.step');
-  let lastS = -1, lastC = -1;
-  function render(s) {
-    const { i, t, cam } = camAt(s), A = STEPS[i], B = STEPS[i + 1];
-    const alt = A.alt == null ? (t >= 1 ? B.alt : null) : lerp(A.alt, B.alt, t);
-    hudAlt.textContent = alt == null ? '—' : Math.round(alt).toLocaleString('en-US');
-    hudWhere.textContent = (t < 0.5 ? A : B).where;
-    if (!map) return;
-    map.jumpTo(cam);
-    const c = lerp(A.upto, B.upto, t), src = map.getSource('route');
-    if (src && Math.abs(c - lastC) > 1e-3) {
-      lastC = c;
-      const pts = routeTo(c), seen = new Set(ROUTE.slice(0, Math.floor(c + 1e-6)));
-      src.setData(pts.length > 1 ? { type: 'Feature', geometry: { type: 'LineString', coordinates: pts } } : { type: 'FeatureCollection', features: [] });
-      for (const k of Object.keys(pins)) pins[k].getElement().classList.toggle('on', seen.has(k));
-    }
-  }
+  let lastS = -1, want = 0;
   function frame() {
-    const h = firstStep.offsetHeight;
-    const s = Math.min(STEPS.length - 1, Math.max(0, (innerHeight / 2 - firstStep.getBoundingClientRect().top) / h - 0.5));
-    if (Math.abs(s - lastS) > 1e-4) { lastS = s; render(s); }
+    const s = Math.min(STEPS.length - 1, Math.max(0, (innerHeight / 2 - firstStep.getBoundingClientRect().top) / firstStep.offsetHeight - 0.5));
+    if (Math.abs(s - lastS) > 1e-4) {
+      lastS = s;
+      const i = Math.min(Math.floor(s), STEPS.length - 2), t = ease(Math.min(1, Math.max(0, (s - i - 0.3) / 0.4))), A = STEPS[i], B = STEPS[i + 1];
+      const alt = A.alt == null ? (t >= 1 ? B.alt : null) : lerp(A.alt, B.alt, t);
+      hudAlt.textContent = alt == null ? '—' : Math.round(alt).toLocaleString('en-US');
+      hudWhere.textContent = (t < 0.5 ? A : B).where;
+      want = (Math.round(frameAt(s)) + 0.5) / FPS;
+    }
+    // 上一次跳转还没完成就先不跳，免得手机上越积越多
+    if (fly.readyState >= 1 && !fly.seeking && Math.abs(fly.currentTime - want) > 0.5 / FPS) fly.currentTime = want;
     requestAnimationFrame(frame);
   }
   requestAnimationFrame(frame);
-  map?.on('load', () => { lastS = -1; lastC = -1; });   // 样式加载完补画一次路线
 
   // 不支持 CSS 滚动动画的浏览器（如旧版 Safari）用 JS 做照片视差
   if (!reduce && !CSS.supports('animation-timeline: view()')) {
