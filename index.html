@@ -43,7 +43,7 @@
     -webkit-mask-composite: source-in; mask-composite: intersect; }
   .map > img { display: block; width: 100%; height: 100%; }
   .route { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
-  .route path { fill: none; stroke-linecap: round; stroke-linejoin: round; }
+  .route > path { fill: none; stroke-linecap: round; stroke-linejoin: round; }   /* 只管路线本身：marker 里的箭头靠 fill 才显示 */
   .route .shade { stroke: rgba(30, 40, 10, .25); stroke-width: 9; }
   .route .line { stroke: var(--lime); stroke-width: 4.5; }
   .route .fly { stroke: var(--lime); stroke-width: 4; stroke-dasharray: 2 14; }
@@ -53,7 +53,7 @@
   .map.all .pin { width: 28px; height: 28px; margin: -14px 0 0 -14px; }   /* 全程图比例小，站点挤，标记缩小 */
   .map.all .pin::before { width: 9px; height: 9px; }
   .map.all .pin b { left: 17px; top: -14px; height: 22px; padding: 0 8px; font-size: 12px; line-height: 22px; }
-  .map.all .pin.left b { right: 17px; }
+  .map.all .pin.left b { left: auto; right: 17px; }
 
   .pin { position: absolute; width: 38px; height: 38px; margin: -19px 0 0 -19px; border-radius: 50%; background: rgba(140, 140, 140, .32); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); box-shadow: 0 8px 18px rgba(0, 0, 0, .18); display: grid; place-items: center; transition: transform .25s; }
   .pin::before { content: ''; width: 12px; height: 12px; border-radius: 50%; background: #fff; }
