@@ -9,7 +9,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 ## 结构
 
 - `index.html`（单文件，CSS + JS 内联）：浅灰仪表盘风格（版式参考 Dribbble 上的 TheTrail）。首屏是地图仪表盘（底图 `assets/map.webp` + 荧光绿路线 + 标记、右侧站点详情卡、底部站点卡片）→ 序 → 海拔线（SVG 卡片，进入视野时画出来）→ 八站（每站一个 `<article class="stop">`）→ 账本 → 清单 → 来源。CDN 依赖（jsdelivr）：字体（Outfit、Noto Sans SC）。
-- `plan.html`：公开版行程与预算，用 Tailwind browser + daisyUI（CDN）。**不含现金流**，别把现金流数据加进去。
+- `plan.html`：公开版行程与预算，和 `index.html` 同一套浅灰风格（CSS 变量抄了一份，改配色要两边一起改），预算表由脚本里的 `ITEMS` 算出来。**不含现金流**，别把现金流数据加进去。
 - `assets/`：首屏底图 `map.webp`（`tools/map` 渲染）；每站的大图（约 2000 宽）或视频（`assets/video/<站>.mp4` + 同名 `.jpg` 封面），以及文字栏里的小图（首屏卡片和详情卡也用它）。南极洛找不到 CC 照片，用的是 `tools/flight` 渲染的地形视频。`hero-rizhao.jpg` 是旧版开场图，现在没用到。
 - `assets/credits.json`：素材署名（CC 协议）。新增 CC 素材要补署名，页面里也有对应的 `.credit` / `.fig-credit`。
 - `photos/`：放自己的照片即可替换配图（目前为空）。

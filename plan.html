@@ -1,52 +1,138 @@
 <!doctype html>
-<html lang="zh-CN" data-theme="luxury">
+<html lang="zh-CN">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>云南徒步 + 成都｜行程与预算</title>
 <meta name="robots" content="noindex">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/daisyui@5.5.19/daisyui.css">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/daisyui@5.5.19/themes.css">
-<script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4.2.4/dist/index.global.js"></script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/outfit@5/200.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/outfit@5/400.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/outfit@5/500.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/noto-sans-sc@5/400.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/noto-sans-sc@5/500.css">
 <style>
+  /* 和 index.html 同一套浅灰仪表盘风格 */
+  :root {
+    --bg: #D9D9D9;
+    --ink: #161616;
+    --mute: #7A7A7A;
+    --blue: #0A33F0;
+    --lime: #D4FF3A;
+    --red: #F0443A;
+    --amber: #F2C21B;
+    --font: 'Outfit', 'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+  }
   *, *::before, *::after { box-sizing: border-box; }
-  :where(.grid, .flex, .layout-grid, .layout-flex) > * { min-width: 0; }
-  :where(p, h1, h2, h3, h4, h5, h6, li, dd, blockquote, figcaption, td, th, .badge, .label) { overflow-wrap: anywhere; }
-  :where(img, svg, video, canvas, iframe) { max-width: 100%; height: auto; }
-  html, body { background: var(--color-base-100); color: var(--color-base-content); }
+  html { background: var(--bg); color: var(--ink); }
+  @media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
+  body { margin: 0; font-family: var(--font); font-size: 15px; line-height: 1.6; -webkit-font-smoothing: antialiased; overflow-wrap: anywhere; }
+  a { color: inherit; }
+  :focus-visible { outline: 2px solid var(--blue); outline-offset: 3px; }
+  .wrap { width: 92%; max-width: 1180px; margin-inline: auto; }
+
+  .bar { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; padding-top: 26px; }
+  .brand { display: flex; align-items: center; gap: 12px; font-size: 22px; font-weight: 500; text-decoration: none; }
+  .seg, .aux a, .chip { background: rgba(120, 120, 120, .42); color: #fff; }
+  .seg { display: flex; gap: 4px; padding: 6px; border-radius: 40px; }
+  .seg a { padding: 9px 22px; border-radius: 30px; font-size: 15px; text-decoration: none; }
+  .seg a:hover { background: rgba(0, 0, 0, .12); }
+  .aux { justify-self: end; }
+  .aux a { display: inline-grid; place-items: center; height: 46px; padding: 0 22px; border-radius: 23px; text-decoration: none; }
+
+  section, .intro { padding-top: clamp(64px, 10vh, 120px); scroll-margin-top: 8px; }
+  .eyebrow { display: block; font-size: 12px; letter-spacing: .1em; color: var(--mute); }
+  h1, h2 { margin: 6px 0 12px; font-size: clamp(2.2rem, 4.6vw, 3.8rem); font-weight: 400; line-height: 1.1; }
+  .lead { margin: 0 0 28px; max-width: 46em; color: #4A4A4A; }
+  .panel { border-radius: 6px; background: #E6E6E6; }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; }
+  .chip { display: inline-flex; align-items: center; gap: 10px; height: 46px; padding: 0 22px 0 20px; border-radius: 23px; font-size: 14px; }
+  .chip b { font-weight: 500; color: var(--ink); }
   .num { font-variant-numeric: tabular-nums; }
-  #route .flight { stroke: var(--color-info); stroke-dasharray: 7 6; }
-  #route .road { stroke: var(--color-primary); }
-  #route .hike { stroke: var(--color-success); stroke-dasharray: 2 5; stroke-linecap: round; }
+
+  /* 路线示意：飞机灰虚线，坐车黑线，徒步荧光绿 */
+  .route-box { padding: clamp(12px, 3vw, 32px); }
+  #route { display: block; width: 100%; max-width: 820px; height: auto; margin-inline: auto; }
   #route line, #route path { fill: none; stroke-width: 3; }
-  #route .node { fill: var(--color-base-100); stroke: currentColor; stroke-width: 2; }
-  #route .node.key { fill: var(--color-primary); stroke: var(--color-primary); }
-  #route text { fill: currentColor; font-size: 15px; }
-  #route .muted { opacity: .6; font-size: 12px; }
+  #route .flight { stroke: #8A8A8A; stroke-dasharray: 7 6; }
+  #route .road { stroke: var(--ink); }
+  #route .hike { stroke: var(--lime); stroke-width: 5; stroke-linecap: round; filter: drop-shadow(0 0 1px rgba(30, 40, 10, .9)); }
+  #route .node { fill: #fff; stroke: var(--ink); stroke-width: 2; }
+  #route .node.key { fill: var(--ink); stroke: var(--lime); stroke-width: 3; }
+  #route text { fill: var(--ink); font-family: var(--font); font-size: 15px; }
+  #route .muted { fill: var(--mute); font-size: 12px; }
+
+  /* 表格 */
+  .scroll { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  th { padding: 16px; border-bottom: 1px solid rgba(0, 0, 0, .1); text-align: left; font-weight: 400; font-size: 12px; color: var(--mute); }
+  td { padding: 12px 16px; border-bottom: 1px solid rgba(0, 0, 0, .06); vertical-align: top; }
+  tr:last-child td { border-bottom: 0; }
+  .days { min-width: 760px; }
+  .days td:nth-child(-n+2) { white-space: nowrap; }
+  .tag { display: inline-flex; align-items: center; gap: 6px; height: 26px; padding: 0 10px; border-radius: 13px; background: rgba(0, 0, 0, .06); font-size: 12px; font-weight: 400; color: #555; white-space: nowrap; vertical-align: middle; }
+  .dot { width: 7px; height: 7px; border-radius: 50%; background: #9A9A9A; }
+  .dot.blue { background: var(--blue); } .dot.lime { background: var(--lime); box-shadow: 0 0 0 1px rgba(30, 40, 10, .3); }
+  .dot.amber { background: var(--amber); } .dot.red { background: var(--red); }
+  .warn { font-weight: 500; color: var(--blue); }
+
+  /* 预算 */
+  .switch { display: inline-flex; align-items: center; gap: 12px; margin-bottom: 16px; cursor: pointer; }
+  .switch input { appearance: none; position: relative; width: 46px; height: 26px; margin: 0; border-radius: 13px; background: rgba(0, 0, 0, .18); cursor: pointer; transition: background .2s; }
+  .switch input::after { content: ''; position: absolute; left: 3px; top: 3px; width: 20px; height: 20px; border-radius: 50%; background: #fff; transition: transform .2s; }
+  .switch input:checked { background: var(--ink); }
+  .switch input:checked::after { background: var(--lime); transform: translateX(20px); }
+  .total { display: inline-block; margin-bottom: 12px; padding: 22px 28px; border-radius: 6px; background: var(--blue); color: #fff; }
+  .total small { display: block; font-size: 13px; opacity: .8; }
+  .total b { display: block; margin: 4px 0; font-weight: 200; font-size: clamp(2.4rem, 5vw, 3.6rem); line-height: 1.1; }
+  .budget { min-width: 560px; }
+  .budget .r { text-align: right; white-space: nowrap; }
+  .budget .cat td { background: rgba(0, 0, 0, .04); font-weight: 500; }
+  .budget .sub { padding-left: 32px; }
+  .budget .note { color: var(--mute); }
+  .budget .sum td { font-weight: 500; font-size: 16px; }
+
+  /* 还没核实的 */
+  .risks { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 440px), 1fr)); gap: 12px; }
+  .risk { padding: 24px 26px; }
+  .risk h3 { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin: 0 0 10px; font-size: 18px; font-weight: 500; }
+  .risk p { margin: 0; font-size: 14px; color: #3A3A3A; }
+
+  footer { margin-top: clamp(64px, 10vh, 120px); padding-block: 48px 72px; border-top: 1px solid rgba(0, 0, 0, .1); font-size: 13px; color: var(--mute); }
+  footer h2 { margin: 0 0 8px; font-size: 14px; font-weight: 500; color: var(--ink); }
+  footer ul { margin: 0; padding-left: 1.2em; }
+  footer a { text-underline-offset: 3px; }
+
+  @media (max-width: 760px) {
+    .bar { grid-template-columns: 1fr auto; }
+    .seg { display: none; }
+    .brand { font-size: 18px; } .brand svg { width: 34px; }
+    .aux a { height: 40px; padding: 0 16px; font-size: 13px; }
+    .chip { height: 40px; }
+  }
 </style>
 </head>
-<body class="min-h-screen">
-<main class="mx-auto max-w-6xl p-4 sm:p-8 space-y-10">
+<body>
+<header class="bar wrap">
+  <a class="brand" href="index.html"><svg width="44" height="30" viewBox="0 0 44 30" aria-hidden="true"><path d="M0 30 13 12l6 7 9-19 16 30z" fill="#161616"/><path d="M28 0l5 10-5-3-3 4z" fill="#D9D9D9"/></svg>往高处走</a>
+  <nav class="seg" aria-label="本页导航"><a href="#sec-route">路线</a><a href="#sec-days">每日</a><a href="#sec-budget">预算</a><a href="#sec-risks">待核实</a></nav>
+  <div class="aux"><a href="index.html">← 首页</a></div>
+</header>
+<main class="wrap">
 
   <!-- 概览 -->
-  <header class="space-y-4">
-    <p class="text-sm opacity-70">更新于 2026-11-04 · 价格来自攻略和平台参考价，不是实时报价</p>
-    <h1 class="text-3xl sm:text-4xl font-bold">云南徒步 + 成都</h1>
-    <p class="text-lg">一个人走。11/7 晚上 20:50 杭州飞昆明，11/8 凌晨 00:30 落地，在昆明待一天；11/9 坐动车到丽江，11/21 回杭州。成都住朋友家，不算预算。云南 11/8–11/19，共 12 天。</p>
-    <div class="stats w-full sm:w-auto bg-base-200">
-      <div class="stat">
-        <div class="stat-title">整趟预算</div>
-        <div class="stat-value text-primary num">5,171–7,749</div>
-        <div class="stat-desc">目标 6,000 元；南极洛押金退 200</div>
-      </div>
-    </div>
-  </header>
+  <div class="intro">
+    <span class="eyebrow">更新于 2026-11-04 · 价格来自攻略和平台参考价，不是实时报价</span>
+    <h1>云南徒步 + 成都</h1>
+    <p class="lead">一个人走。11/7 晚上 20:50 杭州飞昆明，11/8 凌晨 00:30 落地，在昆明待一天；11/9 坐动车到丽江，11/21 回杭州。成都住朋友家，不算预算。云南 11/8–11/19，共 12 天。</p>
+    <div class="chips"><span class="chip">整趟预算<b class="num">5,171–7,749 元</b></span><span class="chip">目标<b class="num">6,000 元</b></span><span class="chip">南极洛押金<b>退 200</b></span></div>
+  </div>
 
   <!-- 路线 -->
-  <section id="sec-route" class="space-y-3">
-    <h2 class="text-2xl font-bold">路线示意</h2>
-    <p class="opacity-80">位置大致按经纬度摆放，不按比例。昆明、成都和杭州只是示意方向。</p>
-    <div class="card bg-base-200"><div class="card-body p-3 sm:p-6">
+  <section id="sec-route">
+    <span class="eyebrow">杭州 → 昆明 → 滇西北 → 成都 → 杭州</span>
+    <h2>路线示意</h2>
+    <p class="lead">位置大致按经纬度摆放，不按比例。昆明、成都和杭州只是示意方向。</p>
+    <div class="panel route-box">
       <svg id="route" viewBox="0 0 640 400" width="100%" role="img" aria-labelledby="route-title">
         <title id="route-title">杭州 → 昆明 → 丽江 → 虎跳峡 → 香格里拉 → 飞来寺 → 雨崩 → 巴迪／南极洛 → 香格里拉 → 成都 → 杭州</title>
         <!-- 段 -->
@@ -82,98 +168,93 @@
           <text class="muted" x="0" y="84">实心点＝重点目的地</text>
         </g>
       </svg>
-    </div></div>
+    </div>
   </section>
 
   <!-- 每日行程 -->
-  <section id="sec-days" class="space-y-3">
-    <h2 class="text-2xl font-bold">每日行程</h2>
-    <div class="overflow-x-auto rounded-box border border-base-content/10 bg-base-100">
-      <table class="table table-zebra min-w-[760px] [&_td:nth-child(-n+2)]:whitespace-nowrap">
+  <section id="sec-days">
+    <span class="eyebrow">11/7 – 11/21，15 天</span>
+    <h2>每日行程</h2>
+    <div class="panel scroll">
+      <table class="days">
         <thead><tr><th>日期</th><th>类型</th><th>行程</th><th>住宿（床位参考）</th><th>当天主要花费（元）</th></tr></thead>
         <tbody>
-                    <tr id="d1107"><td>11/7 六</td><td><span class="badge badge-soft badge-info">转场</span></td><td>晚上 20:50 杭州飞昆明，11/8 00:30 落地，打车进城</td><td>昆明青旅 40–80，入住日选 11/7</td><td>机票 520（已订），打车 80–120</td></tr>
-          <tr id="d1108"><td>11/8 日</td><td><span class="badge badge-soft">停留</span></td><td>在昆明吃一天。红嘴鸥 11 月开始飞回来，翠湖、滇池边能看到</td><td>昆明 40–80</td><td>吃 100–200</td></tr>
-          <tr id="d1109"><td>11/9 一</td><td><span class="badge badge-soft badge-info">转场</span></td><td>昆明坐动车到丽江，3.5–4.5 小时。下午逛古城、补给</td><td>丽江 40–100</td><td>动车二等座 170–210，到古城 10–30</td></tr>
-          <tr id="d1110"><td>11/10 二</td><td><span class="badge badge-outline badge-success">徒步</span></td><td>丽江 → 桥头 → 虎跳峡高路（28道拐）。也可以从丽江直接坐车到茶马客栈开走，跳过 28 道拐，车费待问</td><td>茶马或中途客栈 60–120</td><td>班车 30–50，拼车 20，门票 45（小程序 36）</td></tr>
-          <tr id="d1111"><td>11/11 三</td><td><span class="badge badge-outline badge-success">徒步</span></td><td>高路 → 中峡 → 香格里拉。<strong class="text-warning">早上 8:30 抢 11/18 的南极洛票</strong></td><td>香格里拉 43–80</td><td>车 50–120</td></tr>
-          <tr id="d1112"><td>11/12 四</td><td><span class="badge badge-soft badge-info">转场</span></td><td>香格里拉 → 德钦 → 飞来寺</td><td>飞来寺 50–80</td><td>车约 65–100</td></tr>
-          <tr id="d1113"><td>11/13 五</td><td><span class="badge badge-soft badge-info">转场</span></td><td>看日照金山 → 西当 → 雨崩</td><td>雨崩 80–150</td><td>拼车约 30，接驳车 167 或 198，门票 55 加保险</td></tr>
-          <tr id="d1114"><td>11/14 六</td><td><span class="badge badge-outline badge-success">徒步</span></td><td>神瀑线</td><td>雨崩</td><td>补给</td></tr>
-          <tr id="d1115"><td>11/15 日</td><td><span class="badge badge-outline badge-success">徒步</span></td><td>冰湖线</td><td>雨崩</td><td>补给</td></tr>
-          <tr id="d1116"><td>11/16 一</td><td><span class="badge badge-soft badge-success">休息</span></td><td>休息／机动</td><td>雨崩</td><td>—</td></tr>
-          <tr id="d1117"><td>11/17 二</td><td><span class="badge badge-soft badge-info">转场</span></td><td>出村 → 德钦 → 巴迪。一个人尽量赶德钦 12 点的小巴，或在青旅找人拼车</td><td>巴迪 100–200</td><td>接驳车 167 或 198；德钦到巴迪小巴 37，拼车 60，一个人包车 250–300</td></tr>
-          <tr id="d1118"><td>11/18 三</td><td><span class="badge badge-outline badge-success">徒步</span></td><td>南极洛小环线，6:10 坐景区中巴进山，天黑前下山</td><td>巴迪</td><td>498（含 200 押金，可退）</td></tr>
-          <tr id="d1119"><td>11/19 四</td><td><span class="badge badge-soft badge-info">转场</span></td><td>巴迪 → 香格里拉（4–5 小时）→ 晚班飞成都天府。来不及就住香格里拉，20 号再飞</td><td>成都朋友家</td><td>车费待问；机票约 600–750</td></tr>
-          <tr id="d1120"><td>11/20 五</td><td><span class="badge badge-soft">停留</span></td><td>成都</td><td>成都朋友家</td><td>—</td></tr>
-          <tr id="d1121"><td>11/21 六</td><td><span class="badge badge-soft badge-info">转场</span></td><td>天府机场 08:10 飞杭州，10:40 到（按 11/17 查到的川航约 $81 估）</td><td>—</td><td>机票约 550–650</td></tr>
+                    <tr id="d1107"><td>11/7 六</td><td><span class="tag"><i class="dot blue"></i>转场</span></td><td>晚上 20:50 杭州飞昆明，11/8 00:30 落地，打车进城</td><td>昆明青旅 40–80，入住日选 11/7</td><td>机票 520（已订），打车 80–120</td></tr>
+          <tr id="d1108"><td>11/8 日</td><td><span class="tag"><i class="dot"></i>停留</span></td><td>在昆明吃一天。红嘴鸥 11 月开始飞回来，翠湖、滇池边能看到</td><td>昆明 40–80</td><td>吃 100–200</td></tr>
+          <tr id="d1109"><td>11/9 一</td><td><span class="tag"><i class="dot blue"></i>转场</span></td><td>昆明坐动车到丽江，3.5–4.5 小时。下午逛古城、补给</td><td>丽江 40–100</td><td>动车二等座 170–210，到古城 10–30</td></tr>
+          <tr id="d1110"><td>11/10 二</td><td><span class="tag"><i class="dot lime"></i>徒步</span></td><td>丽江 → 桥头 → 虎跳峡高路（28道拐）。也可以从丽江直接坐车到茶马客栈开走，跳过 28 道拐，车费待问</td><td>茶马或中途客栈 60–120</td><td>班车 30–50，拼车 20，门票 45（小程序 36）</td></tr>
+          <tr id="d1111"><td>11/11 三</td><td><span class="tag"><i class="dot lime"></i>徒步</span></td><td>高路 → 中峡 → 香格里拉。<strong class="warn">早上 8:30 抢 11/18 的南极洛票</strong></td><td>香格里拉 43–80</td><td>车 50–120</td></tr>
+          <tr id="d1112"><td>11/12 四</td><td><span class="tag"><i class="dot blue"></i>转场</span></td><td>香格里拉 → 德钦 → 飞来寺</td><td>飞来寺 50–80</td><td>车约 65–100</td></tr>
+          <tr id="d1113"><td>11/13 五</td><td><span class="tag"><i class="dot blue"></i>转场</span></td><td>看日照金山 → 西当 → 雨崩</td><td>雨崩 80–150</td><td>拼车约 30，接驳车 167 或 198，门票 55 加保险</td></tr>
+          <tr id="d1114"><td>11/14 六</td><td><span class="tag"><i class="dot lime"></i>徒步</span></td><td>神瀑线</td><td>雨崩</td><td>补给</td></tr>
+          <tr id="d1115"><td>11/15 日</td><td><span class="tag"><i class="dot lime"></i>徒步</span></td><td>冰湖线</td><td>雨崩</td><td>补给</td></tr>
+          <tr id="d1116"><td>11/16 一</td><td><span class="tag"><i class="dot amber"></i>休息</span></td><td>休息／机动</td><td>雨崩</td><td>—</td></tr>
+          <tr id="d1117"><td>11/17 二</td><td><span class="tag"><i class="dot blue"></i>转场</span></td><td>出村 → 德钦 → 巴迪。一个人尽量赶德钦 12 点的小巴，或在青旅找人拼车</td><td>巴迪 100–200</td><td>接驳车 167 或 198；德钦到巴迪小巴 37，拼车 60，一个人包车 250–300</td></tr>
+          <tr id="d1118"><td>11/18 三</td><td><span class="tag"><i class="dot lime"></i>徒步</span></td><td>南极洛小环线，6:10 坐景区中巴进山，天黑前下山</td><td>巴迪</td><td>498（含 200 押金，可退）</td></tr>
+          <tr id="d1119"><td>11/19 四</td><td><span class="tag"><i class="dot blue"></i>转场</span></td><td>巴迪 → 香格里拉（4–5 小时）→ 晚班飞成都天府。来不及就住香格里拉，20 号再飞</td><td>成都朋友家</td><td>车费待问；机票约 600–750</td></tr>
+          <tr id="d1120"><td>11/20 五</td><td><span class="tag"><i class="dot"></i>停留</span></td><td>成都</td><td>成都朋友家</td><td>—</td></tr>
+          <tr id="d1121"><td>11/21 六</td><td><span class="tag"><i class="dot blue"></i>转场</span></td><td>天府机场 08:10 飞杭州，10:40 到（按 11/17 查到的川航约 $81 估）</td><td>—</td><td>机票约 550–650</td></tr>
         </tbody>
       </table>
     </div>
   </section>
 
   <!-- 预算 -->
-  <section id="sec-budget" class="space-y-4">
-    <h2 class="text-2xl font-bold">预算明细</h2>
-    <p class="opacity-80">下面的开关只在本页算账。成都住朋友家，成都的吃住和市内交通都不算。</p>
-    <div class="flex flex-wrap gap-x-6 gap-y-2">
-      <label class="label cursor-pointer gap-2"><input type="checkbox" class="toggle toggle-primary" id="opt-nj" checked> 去南极洛</label>
-    </div>
-    <div class="grid gap-4">
-      <div class="stat bg-base-200 rounded-box">
-        <div class="stat-title">旅行总花费</div>
-        <div class="stat-value text-primary num" id="out-total">—</div>
-        <div class="stat-desc" id="out-total-desc"></div>
-      </div>
-    </div>
-    <div class="overflow-x-auto rounded-box border border-base-content/10 bg-base-100">
-      <table class="table table-sm min-w-[560px]">
-        <thead><tr><th>项目</th><th class="text-right">低</th><th class="text-right">高</th><th>说明</th></tr></thead>
+  <section id="sec-budget">
+    <span class="eyebrow">一个人，不含成都的吃住</span>
+    <h2>预算明细</h2>
+    <p class="lead">下面的开关只在本页算账。成都住朋友家，成都的吃住和市内交通都不算。</p>
+    <label class="switch"><input type="checkbox" id="opt-nj" checked> 去南极洛</label>
+    <div><div class="total"><small>旅行总花费（元）</small><b class="num" id="out-total">—</b><small id="out-total-desc"></small></div></div>
+    <div class="panel scroll">
+      <table class="budget">
+        <thead><tr><th>项目</th><th class="r">低</th><th class="r">高</th><th>说明</th></tr></thead>
         <tbody id="budget-body"></tbody>
       </table>
     </div>
   </section>
 
   <!-- 风险 -->
-  <section id="sec-risks" class="space-y-3">
-    <h2 class="text-2xl font-bold">还没核实的</h2>
-    <div class="grid gap-3 md:grid-cols-2">
-      <div id="r-njl" class="card card-border bg-base-100"><div class="card-body">
-        <h3 class="card-title text-base">南极洛 <span class="badge badge-soft badge-error">风险最高</span></h3>
+  <section id="sec-risks">
+    <span class="eyebrow">出发前再确认一遍</span>
+    <h2>还没核实的</h2>
+    <div class="risks">
+      <div id="r-njl" class="panel risk">
+        <h3>南极洛 <span class="tag"><i class="dot red"></i>风险最高</span></h3>
         <p>11 月开不开没查到公告，10/6 已经下过初雪，现在要到 11/18 才去，更晚了。要在微信小程序「南极洛旅游」预约，提前 7 天、每天 8:30 放票，要实名并上传本人照片。</p>
-      </div></div>
-      <div id="r-yb" class="card card-border bg-base-100"><div class="card-body">
-        <h3 class="card-title text-base">雨崩进村 <span class="badge badge-soft badge-warning">说法冲突</span></h3>
+      </div>
+      <div id="r-yb" class="panel risk">
+        <h3>雨崩进村 <span class="tag"><i class="dot amber"></i>说法冲突</span></h3>
         <p>虎嗅说新公路 9/22 通车，必须坐接驳车（单程 117／167／198）。另有一篇攻略说西当的路没修好，只能走尼农。以虎嗅为准，出发前问一下客栈。</p>
-      </div></div>
-      <div id="r-bd" class="card card-border bg-base-100"><div class="card-body">
-        <h3 class="card-title text-base">巴迪交通和住宿 <span class="badge badge-soft badge-warning">估算</span></h3>
+      </div>
+      <div id="r-bd" class="panel risk">
+        <h3>巴迪交通和住宿 <span class="tag"><i class="dot amber"></i>估算</span></h3>
         <p>没有可靠价格。11/19 当天从巴迪转场再赶飞机比较紧。一个人包车最贵，尽量坐小巴或拼车。</p>
-      </div></div>
-      <div id="r-km" class="card card-border bg-base-100"><div class="card-body">
-        <h3 class="card-title text-base">凌晨到昆明 <span class="badge badge-soft badge-warning">估算</span></h3>
+      </div>
+      <div id="r-km" class="panel risk">
+        <h3>凌晨到昆明 <span class="tag"><i class="dot amber"></i>估算</span></h3>
         <p>00:30 落地时机场大巴和地铁可能都停了。查到的夜班公交 919 路和机场大巴时刻是 2014–2015 年的旧资料，打车 80–120 元是估的。昆明到丽江动车二等座 170–210 元来自携程的往期车次，买票时以 12306 为准。</p>
-      </div></div>
-      <div id="r-air" class="card card-border bg-base-100"><div class="card-body">
-        <h3 class="card-title text-base">机票价 <span class="badge badge-soft">参考价</span></h3>
+      </div>
+      <div id="r-air" class="panel risk">
+        <h3>机票价 <span class="tag"><i class="dot"></i>参考价</span></h3>
         <p>杭州飞昆明已订，520 元。另两段是 Trip.com 的美元价折算成人民币，含税：迪庆飞成都没查到单程价，按同月 $89–103 估；成都飞杭州按 11/17 查到的约 $81 估，11/21 的价格没重新查。小红书和抖音的原帖我读不到：小红书直链要登录，搜索也没出可读的抖音原帖。</p>
-      </div></div>
+      </div>
     </div>
   </section>
 
 
   <!-- 来源 -->
-  <footer id="sec-sources" class="space-y-2 text-sm opacity-80">
-    <h2 class="text-lg font-bold">来源</h2>
-    <ul class="list-disc pl-5 space-y-1">
-      <li><a class="link" href="https://www.huxiu.com/article/4896784.html">虎嗅：雨崩公路通车后首个国庆（2026-10-12）</a></li>
-      <li><a class="link" href="https://post.smzdm.com/p/awwog2nk/">什么值得买：南极洛试运营 498 元含 200 押金</a></li>
-      <li><a class="link" href="https://post.smzdm.com/p/az86e820/">什么值得买：南极洛首个国庆四本账</a></li>
-      <li><a class="link" href="https://trains.ctrip.com/trainbooking/kunming-lijiang/gaotie">携程 昆明 → 丽江 动车</a> · <a class="link" href="https://www.csair.com/au/zh/tourguide/airport_service/airports_info/domestic/1cgsv9pldt82s.shtml">南航 昆明长水机场交通</a></li>
-      <li><a class="link" href="https://www.trip.com/flights/diqing-to-chengdu/airfares-dig-ctu/">Trip.com 迪庆 → 成都</a> · <a class="link" href="https://www.trip.com/flights/chengdu-to-hangzhou/airfares-ctu-hgh/">成都 → 杭州</a></li>
-      <li><a class="link" href="https://zhuanlan.zhihu.com/p/705839177">知乎 虎跳峡高路 2 天 1 夜</a> · <a class="link" href="https://www.sina.cn/news/detail/5294928978512015.html">新浪 虎跳峡高路攻略</a></li>
-      <li><a class="link" href="https://weibo.com/2/detail/comos:niwruyx1436164">微博 香格里拉青旅</a> · <a class="link" href="https://sina.cn/detail/niknvww9926407">新浪 成都青旅价格</a></li>
-      <li><a class="link" href="https://www.zhunaqu.com/diqing/article/17245">住哪去 雨崩 2026</a> · <a class="link" href="https://www.zhunaqu.com/diqing/article/17242">住哪去 南极洛巴迪住宿</a> · <a class="link" href="https://travelnews.qunar.com/ugc/deqin-nanjiluo-trek-loop">去哪儿 南极洛进山</a></li>
+  <footer id="sec-sources">
+    <h2>来源</h2>
+    <ul>
+      <li><a href="https://www.huxiu.com/article/4896784.html">虎嗅：雨崩公路通车后首个国庆（2026-10-12）</a></li>
+      <li><a href="https://post.smzdm.com/p/awwog2nk/">什么值得买：南极洛试运营 498 元含 200 押金</a></li>
+      <li><a href="https://post.smzdm.com/p/az86e820/">什么值得买：南极洛首个国庆四本账</a></li>
+      <li><a href="https://trains.ctrip.com/trainbooking/kunming-lijiang/gaotie">携程 昆明 → 丽江 动车</a> · <a href="https://www.csair.com/au/zh/tourguide/airport_service/airports_info/domestic/1cgsv9pldt82s.shtml">南航 昆明长水机场交通</a></li>
+      <li><a href="https://www.trip.com/flights/diqing-to-chengdu/airfares-dig-ctu/">Trip.com 迪庆 → 成都</a> · <a href="https://www.trip.com/flights/chengdu-to-hangzhou/airfares-ctu-hgh/">成都 → 杭州</a></li>
+      <li><a href="https://zhuanlan.zhihu.com/p/705839177">知乎 虎跳峡高路 2 天 1 夜</a> · <a href="https://www.sina.cn/news/detail/5294928978512015.html">新浪 虎跳峡高路攻略</a></li>
+      <li><a href="https://weibo.com/2/detail/comos:niwruyx1436164">微博 香格里拉青旅</a> · <a href="https://sina.cn/detail/niknvww9926407">新浪 成都青旅价格</a></li>
+      <li><a href="https://www.zhunaqu.com/diqing/article/17245">住哪去 雨崩 2026</a> · <a href="https://www.zhunaqu.com/diqing/article/17242">住哪去 南极洛巴迪住宿</a> · <a href="https://travelnews.qunar.com/ugc/deqin-nanjiluo-trek-loop">去哪儿 南极洛进山</a></li>
     </ul>
   </footer>
 </main>
@@ -244,10 +325,10 @@
       const live = rows.filter((r) => times(r) > 0);
       const clo = live.reduce((s, r) => s + r[1] * times(r), 0), chi = live.reduce((s, r) => s + r[2] * times(r), 0);
       lo += clo; hi += chi;
-      html += `<tr class="bg-base-200 font-bold"><td>${cat}</td><td class="text-right num">${fmt(clo)}</td><td class="text-right num">${fmt(chi)}</td><td></td></tr>`;
-      for (const r of live) html += `<tr><td class="pl-6">${r[0]}</td><td class="text-right num">${fmt(r[1] * times(r))}</td><td class="text-right num">${fmt(r[2] * times(r))}</td><td class="opacity-70">${r[3]}</td></tr>`;
+      html += `<tr class="cat"><td>${cat}</td><td class="r num">${fmt(clo)}</td><td class="r num">${fmt(chi)}</td><td></td></tr>`;
+      for (const r of live) html += `<tr><td class="sub">${r[0]}</td><td class="r num">${fmt(r[1] * times(r))}</td><td class="r num">${fmt(r[2] * times(r))}</td><td class="note">${r[3]}</td></tr>`;
     }
-    html += `<tr class="font-bold text-primary"><td>合计</td><td class="text-right num">${fmt(lo)}</td><td class="text-right num">${fmt(hi)}</td><td></td></tr>`;
+    html += `<tr class="sum"><td>合计</td><td class="r num">${fmt(lo)}</td><td class="r num">${fmt(hi)}</td><td></td></tr>`;
     document.getElementById('budget-body').innerHTML = html;
     document.getElementById('out-total').textContent = `${fmt(lo)}–${fmt(hi)}`;
     document.getElementById('out-total-desc').textContent = o.nj ? '其中南极洛押金 200 会退' : '不含南极洛';
