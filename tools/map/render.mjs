@@ -3,7 +3,7 @@
 import { spawn } from 'node:child_process';
 import { writeFileSync, mkdirSync } from 'node:fs';
 
-const [query = ''] = process.argv.slice(2), [W, H] = [2400, 1500], port = 9510;
+const [query = ''] = process.argv.slice(2).filter((a) => a !== '--ref'), [W, H] = [2400, 1500], port = 9510;
 mkdirSync('/tmp/map', { recursive: true });
 const chrome = spawn('google-chrome', ['--headless=new', '--no-sandbox', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--hide-scrollbars', `--remote-debugging-port=${port}`, `--window-size=${W},${H}`, 'about:blank'], { stdio: 'ignore' });
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -14,7 +14,9 @@ ws.onmessage = (m) => { const d = JSON.parse(m.data); pend.get(d.id)?.(d); pend.
 const send = (method, params = {}) => new Promise((r) => { pend.set(++id, r); ws.send(JSON.stringify({ id, method, params })); });
 const evalP = async (expr) => { const d = await send('Runtime.evaluate', { expression: expr, awaitPromise: true, returnByValue: true }); if (!d.result || d.result.exceptionDetails) throw new Error(JSON.stringify(d.error || d.result.exceptionDetails)); return d.result.result.value; };
 await send('Emulation.setDeviceMetricsOverride', { width: W, height: H, deviceScaleFactor: 1, mobile: false });
-for (const mode of ['land', 'sea', 'elev']) {
+// 加 --ref 只渲染核对用的标准地图 /tmp/map/ref.png
+const modes = process.argv.includes('--ref') ? ['ref'] : ['land', 'sea', 'elev'];
+for (const mode of modes) {
   await send('Page.navigate', { url: new URL(`map.html?mode=${mode}&${query}`, import.meta.url).href });
   await sleep(500);
   for (let i = 0; i < 100 && !(await evalP('!!window.ready').catch(() => false)); i++) await sleep(200);

@@ -130,35 +130,37 @@
   <section id="sec-route">
     <span class="eyebrow">杭州 → 昆明 → 滇西北 → 成都 → 杭州</span>
     <h2>路线示意</h2>
-    <p class="lead">位置大致按经纬度摆放，不按比例。昆明、成都和杭州只是示意方向。</p>
+    <p class="lead">每两地之间的方向按经纬度摆，距离不按比例。杭州在成都以东约 1,550 公里，在图外。</p>
     <div class="panel route-box">
       <svg id="route" viewBox="0 0 640 400" width="100%" role="img" aria-labelledby="route-title">
         <title id="route-title">杭州 → 昆明 → 丽江 → 虎跳峡 → 香格里拉 → 飞来寺 → 雨崩 → 巴迪／南极洛 → 香格里拉 → 成都 → 杭州</title>
+        <!-- 每两点之间的方向按经纬度摆（例：巴迪在香格里拉正西略偏北，南极洛在巴迪正西）；距离不按比例。杭州比成都还远一千五百公里，画成往东出图的箭头 -->
+        <defs><marker id="out" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 10 5 0 10z" fill="#8A8A8A"/></marker></defs>
         <!-- 段 -->
-        <line id="seg-hgh-kmg" class="flight" x1="610" y1="330" x2="420" y2="330"><title>杭州 → 昆明 飞机</title></line>
-        <line id="seg-kmg-ljg" class="road" x1="420" y1="330" x2="250" y2="225"><title>昆明 → 丽江 动车</title></line>
-        <line id="seg-ljg-htx" class="road" x1="250" y1="225" x2="215" y2="190"><title>丽江 → 桥头 班车</title></line>
+        <line id="seg-hgh-kmg" class="flight" x1="420" y1="330" x2="628" y2="258" marker-end="url(#out)"><title>杭州 → 昆明 飞机</title></line>
+        <line id="seg-kmg-ljg" class="road" x1="420" y1="330" x2="230" y2="228"><title>昆明 → 丽江 动车</title></line>
+        <line id="seg-ljg-htx" class="road" x1="230" y1="228" x2="215" y2="190"><title>丽江 → 桥头 班车</title></line>
         <path id="seg-htx-hike" class="hike" d="M215 190 q-25 -10 -20 -30"><title>虎跳峡高路徒步</title></path>
         <line id="seg-htx-xgll" class="road" x1="195" y1="160" x2="185" y2="140"><title>中峡 → 香格里拉</title></line>
         <line id="seg-xgll-flz" class="road" x1="185" y1="140" x2="95" y2="80"><title>香格里拉 → 德钦 → 飞来寺</title></line>
         <line id="seg-flz-yb" class="road" x1="95" y1="80" x2="45" y2="105"><title>飞来寺 → 西当 → 雨崩 接驳车</title></line>
         <path id="seg-yb-hike" class="hike" d="M45 105 q-25 25 -5 40 q20 -10 5 -40"><title>雨崩：神瀑、冰湖</title></path>
-        <line id="seg-yb-bd" class="road" x1="45" y1="105" x2="110" y2="160"><title>雨崩 → 德钦 → 巴迪</title></line>
-        <path id="seg-njl-hike" class="hike" d="M110 160 q-40 0 -40 25 q20 10 40 -25"><title>南极洛小环线</title></path>
-        <line id="seg-bd-xgll" class="road" x1="110" y1="160" x2="185" y2="140"><title>巴迪 → 香格里拉 4–5 小时</title></line>
-        <line id="seg-xgll-ctu" class="flight" x1="185" y1="140" x2="560" y2="45"><title>香格里拉 → 成都天府 飞机</title></line>
-        <line id="seg-ctu-hgh" class="flight" x1="560" y1="45" x2="610" y2="330"><title>成都 → 杭州 飞机</title></line>
+        <line id="seg-yb-bd" class="road" x1="45" y1="105" x2="110" y2="136"><title>雨崩 → 德钦 → 巴迪</title></line>
+        <path id="seg-njl-hike" class="hike" d="M110 136 q-20 -16 -46 -8 q22 16 46 8"><title>南极洛小环线</title></path>
+        <line id="seg-bd-xgll" class="road" x1="110" y1="136" x2="185" y2="140"><title>巴迪 → 香格里拉 4–5 小时</title></line>
+        <line id="seg-xgll-ctu" class="flight" x1="185" y1="140" x2="470" y2="35"><title>香格里拉 → 成都天府 飞机</title></line>
+        <line id="seg-ctu-hgh" class="flight" x1="470" y1="35" x2="628" y2="46" marker-end="url(#out)"><title>成都 → 杭州 飞机</title></line>
         <!-- 点 -->
-        <g id="n-hgh"><circle class="node key" cx="610" cy="330" r="8"/><text x="560" y="360">杭州</text></g>
         <g id="n-kmg"><circle class="node key" cx="420" cy="330" r="8"/><text x="400" y="360">昆明</text></g>
-        <g id="n-ctu"><circle class="node key" cx="560" cy="45" r="8"/><text x="575" y="50">成都</text></g>
-        <g id="n-ljg"><circle class="node" cx="250" cy="225" r="7"/><text x="262" y="245">丽江</text></g>
+        <g id="n-ctu"><circle class="node key" cx="470" cy="35" r="8"/><text x="436" y="68">成都</text></g>
+        <g id="n-ljg"><circle class="node" cx="230" cy="228" r="7"/><text x="186" y="234">丽江</text></g>
         <g id="n-htx"><circle class="node key" cx="215" cy="190" r="7"/><text x="228" y="196">虎跳峡</text></g>
         <g id="n-xgll"><circle class="node" cx="185" cy="140" r="7"/><text x="198" y="132">香格里拉</text></g>
         <g id="n-flz"><circle class="node" cx="95" cy="80" r="7"/><text x="80" y="62">飞来寺／德钦</text></g>
         <g id="n-yb"><circle class="node key" cx="45" cy="105" r="8"/><text x="8" y="90">雨崩</text></g>
-        <g id="n-bd"><circle class="node" cx="110" cy="160" r="7"/><text x="122" y="178">巴迪</text></g>
-        <g id="n-njl"><circle class="node key" cx="70" cy="185" r="7"/><text x="22" y="215">南极洛</text></g>
+        <g id="n-bd"><circle class="node" cx="110" cy="136" r="7"/><text x="122" y="128">巴迪</text></g>
+        <g id="n-njl"><circle class="node key" cx="64" cy="128" r="7"/><text x="58" y="172">南极洛</text></g>
+        <text x="566" y="30">杭州 →</text><text x="566" y="246">杭州 →</text>
         <!-- 图例 -->
         <g id="legend" transform="translate(20 280)">
           <line class="flight" x1="0" y1="0" x2="36" y2="0"/><text x="46" y="5">飞机</text>

@@ -15,14 +15,16 @@
   // 虎跳峡取高路上的中途客栈（住的地方）；南极洛取一到五号湖（OSM 里叫“南极洛”的点是山腰的村子，不是湖群）
   const P = {
     kunming: [102.7097, 25.0453], lijiang: [100.2353, 26.8739], hutiaoxia: [100.1346, 27.2406], xgll: [99.7076, 27.8105], feilaisi: [98.8803, 28.4463],
-    yubeng: [98.788, 28.386], shenpu: [98.7549, 28.3671], binghu: [98.7472, 28.4080], badi: [99.0051, 27.8724],
+    yubeng: [98.792, 28.3966], shenpu: [98.7549, 28.3671], binghu: [98.7472, 28.4080], badi: [99.0051, 27.8724],
     nanjiluo: [98.8040, 27.9155], chengdu: [104.0657, 30.6595],
   };
   const DEM = 'https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png';
+  // mode=ref：同一中心、缩放、尺寸下的标准地图（OpenFreeMap，带地名），用来核对标记有没有落在对应的城镇上
+  const REF = 'https://tiles.openfreemap.org/styles/liberty';
   const map = new maplibregl.Map({
     container: 'map', interactive: false, attributionControl: false, fadeDuration: 0,
     center: [+(q.get('lon') || 99.8), +(q.get('lat') || 27.42)], zoom: +(q.get('z') || 8.1),
-    style: {
+    style: mode === 'ref' ? REF : {
       version: 8,
       sources: { dem: { type: 'raster-dem', encoding: 'terrarium', tileSize: 256, maxzoom: 12, tiles: [DEM] } },
       layers: {

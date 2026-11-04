@@ -30,8 +30,8 @@
   :focus-visible { outline: 2px solid var(--blue); outline-offset: 3px; }
 
   /* ===== 首屏：整屏是地图，界面浮在上面 ===== */
-  /* --D 首屏高，--C 底部卡片高，--band 筛选条下沿（约 196px）到卡片上沿往上 40px 之间、留给路线的高度 */
-  .dash { --D: max(100svh, 760px); --C: max(26svh, 230px); --band: calc(var(--D) - var(--C) - 236px);
+  /* --D 首屏高，--C 底部卡片高，--band 筛选条下沿（约 196px）到卡片上沿往上 70px 之间、留给路线的高度 */
+  .dash { --D: max(100svh, 760px); --C: max(26svh, 230px); --band: calc(var(--D) - var(--C) - 266px);
     position: relative; height: var(--D); overflow: hidden; }
   /* 地图 16:10，标记和路线用同一套百分比坐标，所以和图一起缩放。
      能铺满屏幕就铺满；路线（底图上竖向 19.8%–66%，加上标号约 45px）放不进 --band 时把图缩小，四边渐隐到同色背景里。
@@ -46,8 +46,14 @@
   .route path { fill: none; stroke-linecap: round; stroke-linejoin: round; }
   .route .shade { stroke: rgba(30, 40, 10, .25); stroke-width: 9; }
   .route .line { stroke: var(--lime); stroke-width: 4.5; }
-  .route .off { stroke: var(--lime); stroke-width: 4; stroke-dasharray: 2 14; }
-  .route text { font: 400 26px var(--font); fill: var(--ink); stroke: #D9D9D9; stroke-width: 10px; stroke-linejoin: round; paint-order: stroke; }
+  .route .fly { stroke: var(--lime); stroke-width: 4; stroke-dasharray: 2 14; }
+  .far { position: absolute; transform: translate(var(--tx), var(--ty)); padding: 1px 9px; border-radius: 12px; background: rgba(217, 217, 217, .85); font-size: 13px; white-space: nowrap; pointer-events: none; }
+  .far small { margin-left: 6px; font-size: 12px; color: var(--mute); }
+  .pin.quiet b, .far.quiet, .via.quiet { visibility: hidden; }   /* 标签被更重要的压住时藏起来，见脚本 cull() */
+  .map.all .pin { width: 28px; height: 28px; margin: -14px 0 0 -14px; }   /* 全程图比例小，站点挤，标记缩小 */
+  .map.all .pin::before { width: 9px; height: 9px; }
+  .map.all .pin b { left: 17px; top: -14px; height: 22px; padding: 0 8px; font-size: 12px; line-height: 22px; }
+  .map.all .pin.left b { right: 17px; }
 
   .pin { position: absolute; width: 38px; height: 38px; margin: -19px 0 0 -19px; border-radius: 50%; background: rgba(140, 140, 140, .32); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); box-shadow: 0 8px 18px rgba(0, 0, 0, .18); display: grid; place-items: center; transition: transform .25s; }
   .pin::before { content: ''; width: 12px; height: 12px; border-radius: 50%; background: #fff; }
@@ -114,6 +120,9 @@
   /* 底部一排站点卡片 */
   .tabs { position: absolute; z-index: 3; left: 4%; bottom: calc(var(--C) + 34px); display: flex; padding: 6px; border-radius: 34px; background: rgba(120, 120, 120, .42); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); }
   .tabs a { padding: 10px 24px; border-radius: 28px; font-size: 16px; color: #fff; }
+  .views { position: absolute; z-index: 3; left: 4%; bottom: calc(var(--C) + 104px); display: flex; padding: 5px; border-radius: 30px; background: rgba(120, 120, 120, .42); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); }
+  .views button { padding: 7px 18px; border-radius: 24px; font-size: 14px; color: #fff; }
+  .views [aria-pressed="true"] { background: var(--ink); }
   .tabs .on { background: var(--ink); }
   .cards { position: absolute; z-index: 2; left: 0; right: 0; bottom: 0; height: var(--C); margin: 0; padding: 0 4%; list-style: none; display: flex; gap: 10px; overflow-x: auto; scrollbar-width: none; scroll-snap-type: x mandatory; scroll-padding: 0 4%; }
   .card { position: relative; flex: 0 0 min(330px, 24vw); scroll-snap-align: start; border-radius: 6px 6px 0 0; background: var(--glass); backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px); overflow: hidden; cursor: pointer; text-align: left; }
@@ -149,7 +158,8 @@
     .chips { top: 74px; left: 0; right: 0; transform: none; padding: 0 16px; overflow-x: auto; scrollbar-width: none; }
     .chip { height: 40px; flex: none; } .chip.dark { width: 40px; }
     .legend, .tabs { display: none; }
-    .map-credit { left: 16px; bottom: 10px; }
+    .map-credit { left: auto; right: 16px; bottom: 50px; }
+    .views { left: 16px; bottom: 50px; }
     .detail { position: relative; right: auto; top: auto; width: auto; margin: -40px 16px 0; }
     .cards { position: static; height: 300px; margin-top: 16px; padding: 0 16px 24px; scroll-padding: 0 16px; }
     .card { flex-basis: 74vw; border-radius: 6px; }
@@ -283,6 +293,7 @@
   </div>
 
   <span class="map-credit">地形：Mapzen Terrain Tiles</span>
+  <div class="views" role="group" aria-label="地图范围"><button type="button" data-view="nw" aria-pressed="true">滇西北</button><button type="button" data-view="all" aria-pressed="false">全程</button></div>
  </div>
   <span class="legend" aria-hidden="true"><span><i class="ln"></i>路线</span><span><i class="sq"></i>海拔 3000 m 以上</span></span>
 
@@ -468,7 +479,7 @@
     </div>
   </article>
 
-  <article class="stop panel" id="chengdu" data-own="photos/chengdu.jpg" data-alt="10" data-lv="easy" data-day="第 13–15 天" data-type="坐飞机">
+  <article class="stop panel" id="chengdu" data-place="成都" data-own="photos/chengdu.jpg" data-alt="10" data-lv="easy" data-day="第 13–15 天" data-type="坐飞机">
     <div class="media">
       <video class="bg" src="assets/video/chengdu-panda.mp4" data-poster="assets/video/chengdu-panda.webp" muted loop playsinline preload="none" aria-hidden="true"></video>
       <span class="credit">视频：成都大熊猫繁育研究基地，<a href="https://commons.wikimedia.org/wiki/File:Chengdu_Research_Base_of_Giant_Panda_Breeding-P1680515_Date_2019-12-27.webm">Josep Panadero</a>，<a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>，有剪裁</span>
@@ -572,33 +583,90 @@
     console.assert(COST[i][0] === name, `COST 第 ${i} 项应该是 ${name}`);
     el.querySelector('.nums').innerHTML = `<span class="big">${fmt(+d.alt)}<small>m</small></span><span class="tag"><i class="dot ${d.lv}"></i>${LV[d.lv]}</span><span class="meta"><i class="dot"></i>${cost} 元，这一站</span>`;
     const pic = el.querySelector('.inset img') || el.querySelector('.media img');
-    return { el, k: el.id, name, cost, alt: +d.alt, lv: d.lv, day: d.day, type: d.type,
+    return { el, k: el.id, name, place: d.place || name, cost, alt: +d.alt, lv: d.lv, day: d.day, type: d.type,
       coord: el.querySelector('.coord').textContent, date: el.querySelector('.when').textContent,
       img: pic ? pic.getAttribute('src') : el.querySelector('.media video').dataset.poster };
   });
 
   // ---------- 首屏地图 ----------
-  // 地名在底图上的百分比位置，是 tools/map/render.mjs 输出的 where.json；重新渲染底图后要一起换
-  const WHERE = {"kunming":[97.31,118.88],"lijiang":[57.08,65.97],"hutiaoxia":[55.44,55.25],"xgll":[48.5,38.54],"feilaisi":[35.05,19.78],"yubeng":[33.55,21.56],"shenpu":[33.01,22.12],"binghu":[32.88,20.91],"badi":[37.08,36.71],"nanjiluo":[33.81,35.45],"chengdu":[119.36,-46.41]};
-  const ROUTE = ['kunming', 'lijiang', 'hutiaoxia', 'xgll', 'feilaisi', 'yubeng', 'shenpu', 'yubeng', 'binghu', 'yubeng', 'feilaisi', 'badi', 'nanjiluo', 'badi', 'xgll', 'chengdu'];
-  const LEFT = new Set(['yubeng', 'nanjiluo']);   // 离邻居太近，标号放左边
-  // 路线：图内实线；去昆明、成都的两段出了图，只朝那个方向画一小截虚线，末端写地名
-  const xy = (k) => [WHERE[k][0] * 24, WHERE[k][1] * 15];
-  const inner = ROUTE.slice(1, -1).map((k) => xy(k).join(',')).join(' L');
-  const stub = (from, to, label) => {
-    const [a, b] = [xy(from), xy(to)], [dx, dy] = [b[0] - a[0], b[1] - a[1]], k = 130 / Math.hypot(dx, dy), e = [a[0] + dx * k, a[1] + dy * k];
-    return `<path class="off" d="M${a.join(',')} L${e.join(',')}"/><text x="${e[0] + 14}" y="${e[1] + (dy > 0 ? 34 : -6)}">${label}</text>`;
+  // 经纬度。虎跳峡取高路上的中途客栈，南极洛取一到五号湖（OSM 里同名的点是东边山腰的村子），雨崩取上、下村之间。
+  // tools/map/map.html、tools/flight/render.html 各有一份同样的表，改坐标要三处一起改
+  const P = {
+    hangzhou: [120.2052, 30.249], kunming: [102.7097, 25.0453], lijiang: [100.2353, 26.8739], hutiaoxia: [100.1346, 27.2406], xgll: [99.7076, 27.8105],
+    feilaisi: [98.8803, 28.4463], yubeng: [98.792, 28.3966], shenpu: [98.7549, 28.3671], binghu: [98.7472, 28.408], badi: [99.0051, 27.8724],
+    nanjiluo: [98.804, 27.9155], chengdu: [104.0657, 30.6595],
   };
-  document.querySelector('.route').innerHTML = stub('lijiang', 'kunming', '从昆明来') + stub('xgll', 'chengdu', '飞成都')
-    + `<path class="shade" d="M${inner}"/><path class="line" d="M${inner}"/>`;
+  const NAME = { hangzhou: '杭州', kunming: '昆明', chengdu: '成都' };
+  // 两张底图（tools/map 渲染，2400×1500）的中心和缩放。路线在两张图上占的范围一样，所以首屏 CSS 共用
+  const VIEWS = {
+    nw: { img: 'assets/map.webp', lon: 99.8, lat: 27.42, z: 8.1, alt: '滇西北地形图：海拔 3000 米以上的山地是绿色，以下是灰色' },
+    all: { img: 'assets/map-all.webp', lon: 102.4517, lat: 27.0223, z: 6.261, alt: '昆明到成都一带的地形图：海拔 3000 米以上的山地是绿色，以下是灰色' },
+  };
+  // 经纬度 → 在底图上的百分比位置（Web Mercator，MapLibre 的瓦片是 512 像素）
+  const my = (lat) => Math.log(Math.tan(Math.PI / 4 + lat * Math.PI / 360));
+  const pos = (k, v) => { const s = 512 * 2 ** v.z / (2 * Math.PI), [lon, lat] = P[k]; return [50 + (lon - v.lon) * Math.PI / 180 * s / 24, 50 + (my(v.lat) - my(lat)) * s / 15]; };
+  console.assert(Math.abs(pos('feilaisi', VIEWS.nw)[0] - 35.05) < 0.05 && Math.abs(pos('chengdu', VIEWS.all)[1] - 19.8) < 0.05, '底图投影和 render.mjs 输出的 where.json 对不上');
+  const km = (a, b) => {   // 两地直线距离
+    const [l1, p1] = P[a].map((d) => d * Math.PI / 180), [l2, p2] = P[b].map((d) => d * Math.PI / 180);
+    return 12742 * Math.asin(Math.sqrt(Math.sin((p2 - p1) / 2) ** 2 + Math.cos(p1) * Math.cos(p2) * Math.sin((l2 - l1) / 2) ** 2));
+  };
+  // 整趟的每一段，飞机段画虚线
+  const ROUTE = ['hangzhou', 'kunming', 'lijiang', 'hutiaoxia', 'xgll', 'feilaisi', 'yubeng', 'shenpu', 'yubeng', 'binghu', 'yubeng', 'feilaisi', 'badi', 'nanjiluo', 'badi', 'xgll', 'chengdu', 'hangzhou'];
+  const FLY = new Set(['hangzhou-kunming', 'xgll-chengdu', 'chengdu-hangzhou']);
+  const LEFT = new Set(['yubeng', 'nanjiluo']);   // 离邻居太近，标号放左边
 
-  const map = document.querySelector('.map');
-  STOPS.forEach(({ k, name, date }, i) => {
-    const p = WHERE[k];
-    if (p[1] < 0 || p[1] > 100) return;   // 昆明、成都在图外
-    map.insertAdjacentHTML('beforeend', `<button class="pin${LEFT.has(k) ? ' left' : ''}" data-i="${i}" style="left:${p[0]}%;top:${p[1]}%" aria-label="${name}"><b><i>${+date.slice(3, 5)}</i>${name}</b></button>`);
-  });
-  map.insertAdjacentHTML('beforeend', `<span class="via" style="left:${WHERE.badi[0]}%;top:${WHERE.badi[1]}%">巴迪</span>`);   // 去南极洛前后住两晚，路线在这里拐弯
+  const map = document.querySelector('.map'), mapImg = map.querySelector('img'), route = map.querySelector('.route');
+  let view = 'nw';
+  // 画当前视图的路线和标记：两头都在图内的段画全；一头在图外的段（比如滇西北图里去成都）只朝那边画一截 90 屏幕像素、带箭头的线，标上去哪、多远
+  function draw() {
+    const V = VIEWS[view], at = (k) => pos(k, V), xy = (k) => [at(k)[0] * 24, at(k)[1] * 15], stubLen = 90 * 2400 / map.clientWidth;
+    const inside = (k) => at(k).every((c) => c >= 0 && c <= 100);
+    let svg = '<defs><marker id="tip" viewBox="0 0 10 10" refX="3" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0 10 5 0 10z" fill="#161616"/></marker></defs>', html = '', run = [];
+    const flush = () => { if (run.length > 1) { const d = 'M' + run.join(' L'); svg += `<path class="shade" d="${d}"/><path class="line" d="${d}"/>`; } run = []; };
+    ROUTE.slice(1).forEach((b, i) => {
+      const a = ROUTE[i], fly = FLY.has(`${a}-${b}`), ia = inside(a), ib = inside(b);
+      if (ia && ib && !fly) { if (!run.length) run.push(xy(a).join(',')); run.push(xy(b).join(',')); return; }
+      flush();
+      if (ia && ib) svg += `<path class="fly" d="M${xy(a).join(',')} L${xy(b).join(',')}"/>`;
+      else if (ia || ib) {
+        const [p, q] = ia ? [a, b] : [b, a], A = xy(p), B = xy(q), d = Math.hypot(B[0] - A[0], B[1] - A[1]), u = [(B[0] - A[0]) / d, (B[1] - A[1]) / d], E = [A[0] + u[0] * stubLen, A[1] + u[1] * stubLen];
+        const steep = Math.abs(u[1]) > Math.abs(u[0]), [tx, flip] = steep ? ['-50%', '-50%'] : u[0] > 0 ? ['12px', 'calc(-100% - 12px)'] : ['calc(-100% - 12px)', '12px'];
+        const ty = steep ? (u[1] > 0 ? '12px' : 'calc(-100% - 12px)') : '-50%';
+        svg += `<path class="${fly ? 'fly' : 'line'}" marker-end="url(#tip)" d="M${A.join(',')} L${E.join(',')}"/>`;
+        html += `<span class="far" data-tx="${tx}" data-flip="${flip}" style="left:${E[0] / 24}%;top:${E[1] / 15}%;--tx:${tx};--ty:${ty}">${NAME[q]}<small>约 ${fmt(Math.round(km(p, q) / 10) * 10)} km</small></span>`;
+      }
+    });
+    flush();
+    STOPS.forEach(({ k, place, date }, i) => {
+      if (!inside(k)) return;
+      const [x, y] = at(k);
+      html += `<button class="pin${LEFT.has(k) ? ' left' : ''}" data-i="${i}" style="left:${x}%;top:${y}%" aria-label="${place}"><b><i>${+date.slice(3, 5)}</i>${place}</b></button>`;
+    });
+    if (inside('badi')) html += `<span class="via" style="left:${at('badi')[0]}%;top:${at('badi')[1]}%">巴迪</span>`;   // 去南极洛前后住两晚，路线在这里拐弯
+    route.innerHTML = svg;
+    map.querySelectorAll('.pin, .far, .via').forEach((el) => el.remove());
+    map.insertAdjacentHTML('beforeend', html);
+    map.classList.toggle('all', view === 'all');
+  }
+  // 标签互相压住时，按 选中的站 → 其他站 → 图外去向 → 巴迪 的顺序保留，被压住的藏起来。
+  // 去向标签超出屏幕时先换到箭头另一侧，还超出就藏起来
+  function cull() {
+    const order = ['.pin.on b', '.pin:not(.on) b', '.far', '.via'].flatMap((q) => [...map.querySelectorAll(q)]), kept = [];
+    const out = (r) => r.left < 0 || r.right > innerWidth;
+    for (const el of order) {
+      const box = el.closest('.pin, .far, .via');
+      box.classList.remove('quiet');
+      let r = el.getBoundingClientRect();
+      if (box.matches('.far')) {
+        box.style.setProperty('--tx', box.dataset.tx); r = el.getBoundingClientRect();
+        if (out(r)) { box.style.setProperty('--tx', box.dataset.flip); r = el.getBoundingClientRect(); }
+      }
+      const off = box.matches('.far') && out(r);
+      if (off || kept.some((q) => r.left < q.right && r.right > q.left && r.top < q.bottom && r.bottom > q.top)) box.classList.add('quiet');
+      else kept.push(r);
+    }
+  }
+  draw();
   $('cards').innerHTML = STOPS.map(({ name, coord, alt, lv, cost, date, img }, i) => `<li class="card" data-i="${i}" tabindex="0" role="button" aria-label="${name}">
       <small>${coord}</small><h3>${name}</h3><span class="when">${date}</span>
       <div class="alt">${fmt(alt)}<small>m</small></div>
@@ -614,11 +682,30 @@
     $('d-type').textContent = s.type; $('d-date').textContent = s.date; $('d-cost').textContent = `${s.cost} 元`;
     $('d-more').href = `#${s.k}`;
     document.querySelectorAll('[data-i]').forEach((el) => el.classList.toggle('on', +el.dataset.i === cur));
+    cull();
   }
   document.addEventListener('click', (e) => { const el = e.target.closest('[data-i]'); if (el) select(+el.dataset.i); });
   $('cards').addEventListener('keydown', (e) => { if ((e.key === 'Enter' || e.key === ' ') && e.target.matches('.card')) { e.preventDefault(); select(+e.target.dataset.i); } });
   $('prev').onclick = () => select(cur - 1); $('next').onclick = () => select(cur + 1);
   select(6);   // 默认停在最高的南极洛
+
+  // 滇西北 / 全程：新底图解码完再一起换，标记不会先跳过去
+  const views = document.querySelector('.views');
+  views.addEventListener('click', (e) => {
+    const b = e.target.closest('[data-view]'), v = b?.dataset.view;
+    if (!v || b.getAttribute('aria-pressed') === 'true') return;
+    views.querySelectorAll('button').forEach((x) => x.setAttribute('aria-pressed', x === b));
+    const im = new Image();
+    im.src = VIEWS[v].img;
+    im.decode().catch(() => {}).then(() => {
+      if (views.querySelector('[aria-pressed="true"]') !== b) return;   // 连点时只认最后一次
+      view = v; mapImg.src = im.src; mapImg.alt = VIEWS[v].alt;
+      draw(); select(cur);
+    });
+  });
+  let frame = 0;
+  addEventListener('resize', () => { cancelAnimationFrame(frame); frame = requestAnimationFrame(() => { draw(); select(cur); }); });
+  document.fonts?.ready.then(cull);
 
   // ---------- 倒计时 ----------
   (function () {
