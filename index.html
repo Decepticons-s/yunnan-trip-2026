@@ -5,12 +5,11 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>往高处走｜2026 滇西北徒步</title>
 <meta name="description" content="2026 年 11 月，一个人从杭州出发，经昆明，走虎跳峡、雨崩和南极洛，最高到海拔 4150 米。">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/outfit@5/200.css">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/outfit@5/400.css">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/outfit@5/500.css">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/noto-sans-sc@5/400.css">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/noto-sans-sc@5/500.css">
 <style>
+  /* Outfit 只含拉丁字符，自己托管（assets/fonts，SIL OFL）；中文用系统字体。不从 CDN 拉字体：国内连 jsDelivr 常常卡住，样式表一卡整页都不显示 */
+  @font-face { font-family: 'Outfit'; font-weight: 200; font-display: swap; src: url(assets/fonts/outfit-latin-200-normal.woff2) format('woff2'); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+  @font-face { font-family: 'Outfit'; font-weight: 400; font-display: swap; src: url(assets/fonts/outfit-latin-400-normal.woff2) format('woff2'); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+  @font-face { font-family: 'Outfit'; font-weight: 500; font-display: swap; src: url(assets/fonts/outfit-latin-500-normal.woff2) format('woff2'); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
   :root {
     --bg: #D9D9D9;
     --ink: #161616;
@@ -21,7 +20,7 @@
     --lime: #D4FF3A;
     --red: #F0443A;
     --amber: #F2C21B;
-    --font: 'Outfit', 'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+    --font: 'Outfit', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC', 'Source Han Sans SC', sans-serif;
   }
   *, *::before, *::after { box-sizing: border-box; }
   html { background: var(--bg); color: var(--ink); }
@@ -31,11 +30,17 @@
   :focus-visible { outline: 2px solid var(--blue); outline-offset: 3px; }
 
   /* ===== 首屏：整屏是地图，界面浮在上面 ===== */
-  .dash { position: relative; height: 100svh; min-height: 760px; overflow: hidden; }
-  /* 地图按 16:10 铺满屏幕；标记和路线用同一套百分比坐标，所以和图一起缩放。
-     路线在底图上的竖向中点约 42.9%，把它摆到筛选条下面（约 196px）和卡片上沿（74svh − 56px）中间。
-     图的上沿可能露出来一点，用渐隐和背景接上 */
-  .map { position: absolute; left: 50%; top: calc(70px + 37svh - .429 * max(62.5vw, 100svh)); width: max(100vw, 160svh); aspect-ratio: 16 / 10; transform: translateX(-50%); -webkit-mask-image: linear-gradient(180deg, transparent, #000 90px); mask-image: linear-gradient(180deg, transparent, #000 90px); }
+  /* --D 首屏高，--C 底部卡片高，--band 筛选条下沿（约 196px）到卡片上沿往上 40px 之间、留给路线的高度 */
+  .dash { --D: max(100svh, 760px); --C: max(26svh, 230px); --band: calc(var(--D) - var(--C) - 236px);
+    position: relative; height: var(--D); overflow: hidden; }
+  /* 地图 16:10，标记和路线用同一套百分比坐标，所以和图一起缩放。
+     能铺满屏幕就铺满；路线（底图上竖向 19.8%–66%，加上标号约 45px）放不进 --band 时把图缩小，四边渐隐到同色背景里。
+     竖向让路线的中点（约 42.9%）落在 --band 中间 */
+  .map { --H: min(max(62.5vw, 100svh), calc((var(--band) - 45px) / .462));
+    position: absolute; left: 50%; top: calc(204px + var(--band) / 2 - .429 * var(--H)); width: calc(var(--H) * 1.6); aspect-ratio: 16 / 10; transform: translateX(-50%);
+    -webkit-mask-image: linear-gradient(180deg, transparent, #000 90px, #000 calc(100% - 90px), transparent), linear-gradient(90deg, transparent, #000 90px, #000 calc(100% - 90px), transparent);
+    mask-image: linear-gradient(180deg, transparent, #000 90px, #000 calc(100% - 90px), transparent), linear-gradient(90deg, transparent, #000 90px, #000 calc(100% - 90px), transparent);
+    -webkit-mask-composite: source-in; mask-composite: intersect; }
   .map > img { display: block; width: 100%; height: 100%; }
   .route { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
   .route path { fill: none; stroke-linecap: round; stroke-linejoin: round; }
@@ -46,14 +51,15 @@
 
   .pin { position: absolute; width: 38px; height: 38px; margin: -19px 0 0 -19px; border-radius: 50%; background: rgba(140, 140, 140, .32); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); box-shadow: 0 8px 18px rgba(0, 0, 0, .18); display: grid; place-items: center; transition: transform .25s; }
   .pin::before { content: ''; width: 12px; height: 12px; border-radius: 50%; background: #fff; }
-  .pin b { position: absolute; left: 24px; top: -16px; min-width: 26px; height: 26px; padding: 0 6px; border-radius: 13px; background: rgba(150, 150, 150, .38); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); font-size: 13px; font-weight: 400; line-height: 26px; color: var(--ink); }
+  .pin b { position: absolute; left: 24px; top: -16px; min-width: 26px; height: 26px; padding: 0 10px; border-radius: 13px; white-space: nowrap; background: rgba(150, 150, 150, .38); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); font-size: 13px; font-weight: 400; line-height: 26px; color: var(--ink); }
   .pin.left b { left: auto; right: 24px; }
   .pin:hover { transform: scale(1.08); }
   .pin.on { background: var(--ink); z-index: 1; }
   .pin.on::before { background: var(--lime); }
   .pin.on b { background: var(--ink); color: #fff; }
-  .pin span { position: absolute; top: 44px; left: 50%; transform: translateX(-50%); white-space: nowrap; font-size: 13px; padding: 1px 10px; border-radius: 12px; background: var(--ink); color: #fff; opacity: 0; transition: opacity .2s; pointer-events: none; }
-  .pin.on span, .pin:hover span { opacity: 1; }
+  .pin b i { font-style: normal; opacity: .55; margin-right: 6px; }
+  .via { position: absolute; display: flex; flex-direction: column; align-items: center; gap: 2px; transform: translate(-50%, -7px); font-size: 12px; white-space: nowrap; pointer-events: none; text-shadow: 0 0 3px #D9D9D9, 0 0 3px #D9D9D9; }
+  .via::before { content: ''; width: 10px; height: 10px; border-radius: 50%; background: #fff; border: 2px solid var(--ink); }
 
   /* 顶栏 */
   .bar { position: absolute; z-index: 3; top: 26px; left: 4%; right: 4%; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; }
@@ -75,7 +81,7 @@
 
   /* 右边的站点详情卡 */
   .detail { position: absolute; z-index: 3; right: 4%; top: max(180px, 20svh); width: min(340px, 26vw); filter: drop-shadow(0 24px 40px rgba(0, 0, 0, .18)); }
-  .d-top { position: relative; height: 280px; border-radius: 6px 6px 0 0; overflow: hidden; color: #fff; background: #6E7F5E; }
+  .d-top { position: relative; height: clamp(200px, calc(var(--D) - var(--C) - 380px), 280px); border-radius: 6px 6px 0 0; overflow: hidden; color: #fff; background: #6E7F5E; }
   .d-top > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
   .d-top::before { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(104, 122, 84, .96) 0%, rgba(104, 122, 84, .75) 34%, rgba(104, 122, 84, 0) 72%); }
   .d-top > * { position: relative; }
@@ -89,7 +95,7 @@
   .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--lime); }
   .dot.hard { background: var(--red); } .dot.mid { background: var(--amber); }
   .meta { position: absolute; right: 24px; top: 156px; display: flex; align-items: center; gap: 8px; font-size: 14px; }
-  .d-top .nav { position: absolute; bottom: 40px; width: 34px; height: 34px; border-radius: 50%; background: rgba(0, 0, 0, .22); color: #fff; }
+  .d-top .nav { position: absolute; top: 98px; width: 34px; height: 34px; border-radius: 50%; background: rgba(0, 0, 0, .22); color: #fff; }
   .d-top .prev { left: 20px; } .d-top .next { right: 20px; }
   .d-blue { position: relative; padding: 34px 26px 22px; background: var(--blue); color: #fff; border-radius: 0 0 6px 6px; }
   .notch { position: absolute; left: 50%; top: -30px; transform: translateX(-50%); width: 60px; height: 60px; border-radius: 50%; background: var(--blue); border: 7px solid #CFCFCF; display: grid; place-items: center; color: #fff; font-size: 18px; }
@@ -100,16 +106,16 @@
   .d-blue dd { margin: 0; text-align: right; font-size: 18px; font-weight: 500; }
 
   /* 地图图例（对应原设计的地图工具条） */
-  .legend { position: absolute; z-index: 2; left: calc(4% + 330px); bottom: calc(26svh + 34px); display: flex; gap: 4px; padding: 5px; border-radius: 30px; background: rgba(120, 120, 120, .42); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); font-size: 13px; color: #fff; white-space: nowrap; }
+  .legend { position: absolute; z-index: 2; left: calc(4% + 330px); bottom: calc(var(--C) + 34px); display: flex; gap: 4px; padding: 5px; border-radius: 30px; background: rgba(120, 120, 120, .42); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); font-size: 13px; color: #fff; white-space: nowrap; }
   .legend span { display: flex; align-items: center; gap: 8px; height: 36px; padding: 0 16px; border-radius: 18px; }
   .legend .ln { width: 18px; height: 4px; border-radius: 2px; background: var(--lime); }
   .legend .sq { width: 14px; height: 14px; border-radius: 4px; background: #5E8A3A; }
 
   /* 底部一排站点卡片 */
-  .tabs { position: absolute; z-index: 3; left: 4%; bottom: calc(26svh + 34px); display: flex; padding: 6px; border-radius: 34px; background: rgba(120, 120, 120, .42); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); }
+  .tabs { position: absolute; z-index: 3; left: 4%; bottom: calc(var(--C) + 34px); display: flex; padding: 6px; border-radius: 34px; background: rgba(120, 120, 120, .42); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); }
   .tabs a { padding: 10px 24px; border-radius: 28px; font-size: 16px; color: #fff; }
   .tabs .on { background: var(--ink); }
-  .cards { position: absolute; z-index: 2; left: 0; right: 0; bottom: 0; height: 26svh; min-height: 230px; margin: 0; padding: 0 4%; list-style: none; display: flex; gap: 10px; overflow-x: auto; scrollbar-width: none; scroll-snap-type: x mandatory; scroll-padding: 0 4%; }
+  .cards { position: absolute; z-index: 2; left: 0; right: 0; bottom: 0; height: var(--C); margin: 0; padding: 0 4%; list-style: none; display: flex; gap: 10px; overflow-x: auto; scrollbar-width: none; scroll-snap-type: x mandatory; scroll-padding: 0 4%; }
   .card { position: relative; flex: 0 0 min(330px, 24vw); scroll-snap-align: start; border-radius: 6px 6px 0 0; background: var(--glass); backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px); overflow: hidden; cursor: pointer; text-align: left; }
   .card.on { outline: 2px solid var(--ink); outline-offset: -2px; }
   .card > small { display: block; padding: 20px 22px 0; font-size: 11px; color: var(--mute); }
@@ -121,13 +127,21 @@
   .card .meta { top: 121px; right: 22px; color: var(--mute); font-size: 13px; }
   .card > img { position: absolute; left: 0; right: 0; bottom: 0; width: 100%; height: 36%; object-fit: cover; -webkit-mask-image: linear-gradient(180deg, transparent, #000 60%); mask-image: linear-gradient(180deg, transparent, #000 60%); }
 
-  .map-credit { position: absolute; z-index: 1; left: 4%; bottom: calc(26svh + 12px); font-size: 10px; color: var(--mute); }
+  .map-credit { position: absolute; z-index: 1; left: 4%; bottom: calc(var(--C) + 12px); font-size: 10px; color: var(--mute); }
 
   @media (max-width: 900px) {
-    .dash { height: auto; min-height: 0; overflow: visible; }
+    .dash { height: auto; overflow: visible; }
+    .d-top { height: 280px; }
     .stage { position: relative; height: 92svh; overflow: hidden; }
-    /* 路线在底图上横向 33%–57%、竖向 19.8%–66%：放大到 150svh 宽，路线差不多占满一屏宽，竖向摆在筛选条和屏幕底之间 */
-    .map { width: 150svh; left: calc(50vw - .45 * 150svh); top: calc(35px + 5.8svh); transform: none; }
+    /* 路线在底图上横向 33.5%–57%、竖向 19.8%–66%，两边各有约 75px 的地名标签：
+       地图宽 M = max(112svh, 100vw) 时路线加标签正好放进一屏宽；横向按这段的中点居中，竖向摆在筛选条和详情卡之间。
+       地图不再盖满整块，上下边缘渐隐到同色的背景里 */
+    .map { width: max(112svh, 100vw); left: calc(50vw + 5px - .453 * max(112svh, 100vw)); top: calc(47.5px + 46svh - .429 * max(70svh, 62.5vw)); transform: none;
+      -webkit-mask-image: linear-gradient(180deg, transparent, #000 90px, #000 calc(100% - 90px), transparent); mask-image: linear-gradient(180deg, transparent, #000 90px, #000 calc(100% - 90px), transparent); }
+    .pin { width: 28px; height: 28px; margin: -14px 0 0 -14px; }
+    .pin::before { width: 9px; height: 9px; }
+    .pin b { left: 17px; top: -14px; height: 22px; padding: 0 8px; font-size: 12px; line-height: 22px; }
+    .pin.left b { right: 17px; }
     .bar { top: 18px; left: 16px; right: 16px; grid-template-columns: 1fr auto; }
     .brand { font-size: 18px; gap: 8px; } .brand svg { width: 34px; }
     .seg { display: none; }
@@ -324,7 +338,7 @@
 
   <article class="stop panel" id="kunming" data-own="photos/kunming.jpg" data-alt="1890" data-lv="easy" data-day="第 2 天" data-type="吃一天">
     <div class="media">
-      <video class="bg" src="assets/video/kunming.mp4" poster="assets/video/kunming.jpg" muted loop playsinline preload="none" aria-hidden="true"></video>
+      <video class="bg" src="assets/video/kunming.mp4" data-poster="assets/video/kunming.webp" muted loop playsinline preload="none" aria-hidden="true"></video>
       <span class="credit">视频：<a href="https://commons.wikimedia.org/wiki/File:%E5%A4%A9%E6%B0%94%E5%9B%9E%E6%9A%96_%E8%B6%8A%E5%86%AC%E7%BA%A2%E5%98%B4%E9%B8%A5%E5%8D%B3%E5%B0%86%E9%A3%9E%E7%A6%BB%E6%98%86%E6%98%8E.webm">中国新闻社</a>，<a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a>，有剪裁</span>
     </div>
     <div class="text">
@@ -337,13 +351,13 @@
         <dt>住</dt><dd>青旅床位两晚，每晚 40–80 元。入住日选七号，不然半夜到了没床</dd>
         <dt>吃</dt><dd>100–200 元</dd>
       </dl>
-      <figure class="inset"><img src="assets/mixian.jpg" alt="一碗过桥米线" loading="lazy"><figcaption>过桥米线<span class="fig-credit">照片：<a href="https://commons.wikimedia.org/wiki/File:%E4%BA%91%E5%8D%97%E8%BF%87%E6%A1%A5%E7%B1%B3%E7%BA%BF.jpg">Liuxingy</a>，<a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a></span></figcaption></figure>
+      <figure class="inset"><img src="assets/mixian.webp" alt="一碗过桥米线" loading="lazy"><figcaption>过桥米线<span class="fig-credit">照片：<a href="https://commons.wikimedia.org/wiki/File:%E4%BA%91%E5%8D%97%E8%BF%87%E6%A1%A5%E7%B1%B3%E7%BA%BF.jpg">Liuxingy</a>，<a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a></span></figcaption></figure>
     </div>
   </article>
 
   <article class="stop panel" id="lijiang" data-own="photos/lijiang.jpg" data-alt="2400" data-lv="easy" data-day="第 3 天" data-type="补给，早睡">
     <div class="media">
-      <video class="bg" src="assets/video/lijiang-yulong.mp4" poster="assets/video/lijiang-yulong.jpg" muted loop playsinline preload="none" aria-hidden="true"></video>
+      <video class="bg" src="assets/video/lijiang-yulong.mp4" data-poster="assets/video/lijiang-yulong.webp" muted loop playsinline preload="none" aria-hidden="true"></video>
       <span class="credit">视频：黑龙潭和玉龙雪山，<a href="https://pixabay.com/videos/id-344253/">Yuxuan-Ma</a>，Pixabay</span>
     </div>
     <div class="text">
@@ -356,17 +370,17 @@
         <dt>住</dt><dd>古城青旅床位 40–100 元</dd>
         <dt>吃</dt><dd>40–70 元</dd>
       </dl>
-      <figure class="inset"><img src="assets/lijiang.jpg" alt="丽江古城的水车" loading="lazy"><figcaption>古城的水车<span class="fig-credit">照片：<a href="https://commons.wikimedia.org/wiki/File:Lijiang_Yunnan_Old-town-02.jpg">CEphoto, Uwe Aranas</a>，<a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a></span></figcaption></figure>
+      <figure class="inset"><img src="assets/lijiang.webp" alt="丽江古城的水车" loading="lazy"><figcaption>古城的水车<span class="fig-credit">照片：<a href="https://commons.wikimedia.org/wiki/File:Lijiang_Yunnan_Old-town-02.jpg">CEphoto, Uwe Aranas</a>，<a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a></span></figcaption></figure>
     </div>
   </article>
 
   <article class="stop panel" id="hutiaoxia" data-own="photos/hutiaoxia.jpg" data-alt="2670" data-lv="hard" data-day="第 4–5 天" data-type="徒步两天">
     <div class="media">
-      <img src="assets/hutiaoxia-gaolu.jpg" alt="" loading="lazy">
+      <img src="assets/hutiaoxia-gaolu.webp" alt="" loading="lazy">
       <span class="credit">照片：高路上看峡谷，<a href="https://commons.wikimedia.org/wiki/File:Tiger_Leaping_Gorge._Unforgettable_and_unforgotten.JPG">StateStreet</a>，<a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a></span>
     </div>
     <div class="text">
-      <div class="head"><div><span class="coord">27°12′N 100°07′E</span><h3>虎跳峡</h3></div><span class="when">11.10 – 11.11</span></div>
+      <div class="head"><div><span class="coord">27°14′N 100°08′E</span><h3>虎跳峡</h3></div><span class="when">11.10 – 11.11</span></div>
       <div class="nums"></div>
       <div class="alarm"><b>8:30</b><span>11 月 11 日早上，在微信小程序「南极洛旅游」抢 11 月 18 日的票。要实名，要上传本人照片。</span></div>
       <p class="story">第一段真正的徒步。二十八道拐碎石多、坡陡，走慢一点。晚上住半山的客栈，第二天走到中峡，坐车上香格里拉。</p>
@@ -376,13 +390,13 @@
         <dt>住</dt><dd>茶马或中途客栈 60–120 元</dd>
         <dt>吃</dt><dd>山里一天 80–120 元</dd>
       </dl>
-      <figure class="inset"><img src="assets/hutiaoxia.jpg" alt="从高处看虎跳峡和金沙江" loading="lazy"><figcaption>高路上看金沙江<span class="fig-credit">照片：<a href="https://commons.wikimedia.org/wiki/File:Tiger_Leaping_Gorge_-_4136178649.jpg">Alexander Savin</a>，<a href="https://creativecommons.org/licenses/by/2.0/">CC BY 2.0</a></span></figcaption></figure>
+      <figure class="inset"><img src="assets/hutiaoxia.webp" alt="从高处看虎跳峡和金沙江" loading="lazy"><figcaption>高路上看金沙江<span class="fig-credit">照片：<a href="https://commons.wikimedia.org/wiki/File:Tiger_Leaping_Gorge_-_4136178649.jpg">Alexander Savin</a>，<a href="https://creativecommons.org/licenses/by/2.0/">CC BY 2.0</a></span></figcaption></figure>
     </div>
   </article>
 
   <article class="stop panel" id="xgll" data-own="photos/xianggelila.jpg" data-alt="3300" data-lv="easy" data-day="第 5 天" data-type="适应海拔">
     <div class="media">
-      <img src="assets/dukezong.jpg" alt="" loading="lazy">
+      <img src="assets/dukezong.webp" alt="" loading="lazy">
       <span class="credit">照片：独克宗古城，<a href="https://commons.wikimedia.org/wiki/File:20260225_Skyline_of_Dukezong_Ancient_Town_Shangri-La_12.jpg">祝鱼贵</a>，<a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a></span>
     </div>
     <div class="text">
@@ -393,13 +407,13 @@
         <dt>住</dt><dd>古城青旅床位 43–80 元</dd>
         <dt>吃</dt><dd>40–70 元</dd>
       </dl>
-      <figure class="inset"><img src="assets/dukezong-baita.jpg" alt="独克宗古城里的白塔" loading="lazy"><figcaption>独克宗古城<span class="fig-credit">照片：<a href="https://commons.wikimedia.org/wiki/File:Dukezong_(21005894600).jpg">Luca Casartelli</a>，<a href="https://creativecommons.org/licenses/by-sa/2.0/">CC BY-SA 2.0</a></span></figcaption></figure>
+      <figure class="inset"><img src="assets/dukezong-baita.webp" alt="独克宗古城里的白塔" loading="lazy"><figcaption>独克宗古城<span class="fig-credit">照片：<a href="https://commons.wikimedia.org/wiki/File:Dukezong_(21005894600).jpg">Luca Casartelli</a>，<a href="https://creativecommons.org/licenses/by-sa/2.0/">CC BY-SA 2.0</a></span></figcaption></figure>
     </div>
   </article>
 
   <article class="stop panel" id="feilaisi" data-own="photos/rizhaojinshan.jpg" data-alt="3400" data-lv="easy" data-day="第 6–7 天" data-type="等日照金山">
     <div class="media">
-      <img src="assets/meili-sunrise.jpg" alt="" loading="lazy">
+      <img src="assets/meili-sunrise.webp" alt="" loading="lazy">
       <span class="credit">照片：卡瓦格博的晨光，<a href="https://commons.wikimedia.org/wiki/File:Kawagebo_%E5%8D%A1%E7%93%A6%E6%A0%BC%E5%8D%9A,_Meili_Snow_Mountains_%E6%A2%85%E9%87%8C%E9%9B%AA%E5%B1%B1,_Yunnan,_2009_-_51993029651.jpg">JL Cogburn</a>，<a href="https://creativecommons.org/licenses/by-sa/2.0/">CC BY-SA 2.0</a></span>
     </div>
     <div class="text">
@@ -412,13 +426,13 @@
         <dt>门票</dt><dd>观景台 0–60 元，可能不用</dd>
         <dt>吃</dt><dd>40–70 元</dd>
       </dl>
-      <figure class="inset"><img src="assets/kawagebo.jpg" alt="梅里雪山主峰卡瓦格博" loading="lazy"><figcaption>卡瓦格博，6740 m<span class="fig-credit">照片：<a href="https://commons.wikimedia.org/wiki/File:%E5%8D%A1%E7%93%A6%E6%A0%BC%E5%8D%9A%E5%B3%B0_-_2025-05-10_IMG_3511.jpg">瑞丽江的河水</a>，<a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a></span></figcaption></figure>
+      <figure class="inset"><img src="assets/kawagebo.webp" alt="梅里雪山主峰卡瓦格博" loading="lazy"><figcaption>卡瓦格博，6740 m<span class="fig-credit">照片：<a href="https://commons.wikimedia.org/wiki/File:%E5%8D%A1%E7%93%A6%E6%A0%BC%E5%8D%9A%E5%B3%B0_-_2025-05-10_IMG_3511.jpg">瑞丽江的河水</a>，<a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a></span></figcaption></figure>
     </div>
   </article>
 
   <article class="stop panel" id="yubeng" data-own="photos/binghu.jpg" data-alt="3100" data-lv="mid" data-day="第 7–10 天" data-type="徒步三天">
     <div class="media">
-      <img src="assets/yubeng.jpg" alt="" loading="lazy">
+      <img src="assets/yubeng.webp" alt="" loading="lazy">
       <span class="credit">照片：雨崩村，<a href="https://commons.wikimedia.org/wiki/File:Deqen,_Yunnan,_China_-_panoramio_(23).jpg">christiali</a>，<a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a></span>
     </div>
     <div class="text">
@@ -431,17 +445,17 @@
         <dt>住</dt><dd>四晚，淡季床位每晚 80–150 元</dd>
         <dt>吃</dt><dd>四天，每天 80–120 元</dd>
       </dl>
-      <figure class="inset"><img src="assets/binghu.jpg" alt="雨崩冰湖" loading="lazy"><figcaption>冰湖，约 3900 m<span class="fig-credit">照片：<a href="https://commons.wikimedia.org/wiki/File:Deqen,_Yunnan,_China_-_panoramio_(14).jpg">christiali</a>，<a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a></span></figcaption></figure>
+      <figure class="inset"><img src="assets/binghu.webp" alt="雨崩冰湖" loading="lazy"><figcaption>冰湖，约 3900 m<span class="fig-credit">照片：<a href="https://commons.wikimedia.org/wiki/File:Deqen,_Yunnan,_China_-_panoramio_(14).jpg">christiali</a>，<a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a></span></figcaption></figure>
     </div>
   </article>
 
   <article class="stop panel" id="nanjiluo" data-own="photos/nanjiluo.jpg" data-alt="4150" data-lv="hard" data-day="第 11–12 天" data-type="徒步一天">
     <div class="media">
-      <video class="bg" src="assets/video/nanjiluo.mp4" poster="assets/video/nanjiluo.jpg" muted loop playsinline preload="none" aria-hidden="true"></video>
+      <video class="bg" src="assets/video/nanjiluo.mp4" data-poster="assets/video/nanjiluo.webp" muted loop playsinline preload="none" aria-hidden="true"></video>
       <span class="credit">视频：地形 Mapzen，河流湖泊 © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> 贡献者，三维渲染</span>
     </div>
     <div class="text">
-      <div class="head"><div><span class="coord">27°55′N 98°53′E</span><h3>南极洛</h3></div><span class="when">11.17 – 11.18</span></div>
+      <div class="head"><div><span class="coord">27°55′N 98°48′E</span><h3>南极洛</h3></div><span class="when">11.17 – 11.18</span></div>
       <div class="nums"></div>
       <p class="aside"><i class="dot"></i>这里还找不到能用的照片，图是按地形数据渲染的。真正的照片，留给自己拍。</p>
       <p class="story">出雨崩，经德钦到巴迪住下。第二天天不亮就起，6:10 坐景区中巴到哈知朵，走四十三道拐上去，看一到五号湖。全程基本没信号，天黑前必须下山。</p>
@@ -456,7 +470,7 @@
 
   <article class="stop panel" id="chengdu" data-own="photos/chengdu.jpg" data-alt="10" data-lv="easy" data-day="第 13–15 天" data-type="坐飞机">
     <div class="media">
-      <video class="bg" src="assets/video/chengdu-panda.mp4" poster="assets/video/chengdu-panda.jpg" muted loop playsinline preload="none" aria-hidden="true"></video>
+      <video class="bg" src="assets/video/chengdu-panda.mp4" data-poster="assets/video/chengdu-panda.webp" muted loop playsinline preload="none" aria-hidden="true"></video>
       <span class="credit">视频：成都大熊猫繁育研究基地，<a href="https://commons.wikimedia.org/wiki/File:Chengdu_Research_Base_of_Giant_Panda_Breeding-P1680515_Date_2019-12-27.webm">Josep Panadero</a>，<a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>，有剪裁</span>
     </div>
     <div class="text">
@@ -560,12 +574,12 @@
     const pic = el.querySelector('.inset img') || el.querySelector('.media img');
     return { el, k: el.id, name, cost, alt: +d.alt, lv: d.lv, day: d.day, type: d.type,
       coord: el.querySelector('.coord').textContent, date: el.querySelector('.when').textContent,
-      img: pic ? pic.getAttribute('src') : el.querySelector('.media video').getAttribute('poster') };
+      img: pic ? pic.getAttribute('src') : el.querySelector('.media video').dataset.poster };
   });
 
   // ---------- 首屏地图 ----------
   // 地名在底图上的百分比位置，是 tools/map/render.mjs 输出的 where.json；重新渲染底图后要一起换
-  const WHERE = {"kunming":[97.31,118.88],"lijiang":[57.08,65.97],"hutiaoxia":[55.21,56.31],"xgll":[48.5,38.54],"feilaisi":[35.05,19.78],"yubeng":[33.55,21.56],"shenpu":[33.01,22.12],"binghu":[32.88,20.91],"badi":[37.08,36.71],"nanjiluo":[35.13,35.27],"chengdu":[119.36,-46.41]};
+  const WHERE = {"kunming":[97.31,118.88],"lijiang":[57.08,65.97],"hutiaoxia":[55.44,55.25],"xgll":[48.5,38.54],"feilaisi":[35.05,19.78],"yubeng":[33.55,21.56],"shenpu":[33.01,22.12],"binghu":[32.88,20.91],"badi":[37.08,36.71],"nanjiluo":[33.81,35.45],"chengdu":[119.36,-46.41]};
   const ROUTE = ['kunming', 'lijiang', 'hutiaoxia', 'xgll', 'feilaisi', 'yubeng', 'shenpu', 'yubeng', 'binghu', 'yubeng', 'feilaisi', 'badi', 'nanjiluo', 'badi', 'xgll', 'chengdu'];
   const LEFT = new Set(['yubeng', 'nanjiluo']);   // 离邻居太近，标号放左边
   // 路线：图内实线；去昆明、成都的两段出了图，只朝那个方向画一小截虚线，末端写地名
@@ -582,8 +596,9 @@
   STOPS.forEach(({ k, name, date }, i) => {
     const p = WHERE[k];
     if (p[1] < 0 || p[1] > 100) return;   // 昆明、成都在图外
-    map.insertAdjacentHTML('beforeend', `<button class="pin${LEFT.has(k) ? ' left' : ''}" data-i="${i}" style="left:${p[0]}%;top:${p[1]}%" aria-label="${name}"><b>${+date.slice(3, 5)}</b><span>${name}</span></button>`);
+    map.insertAdjacentHTML('beforeend', `<button class="pin${LEFT.has(k) ? ' left' : ''}" data-i="${i}" style="left:${p[0]}%;top:${p[1]}%" aria-label="${name}"><b><i>${+date.slice(3, 5)}</i>${name}</b></button>`);
   });
+  map.insertAdjacentHTML('beforeend', `<span class="via" style="left:${WHERE.badi[0]}%;top:${WHERE.badi[1]}%">巴迪</span>`);   // 去南极洛前后住两晚，路线在这里拐弯
   $('cards').innerHTML = STOPS.map(({ name, coord, alt, lv, cost, date, img }, i) => `<li class="card" data-i="${i}" tabindex="0" role="button" aria-label="${name}">
       <small>${coord}</small><h3>${name}</h3><span class="when">${date}</span>
       <div class="alt">${fmt(alt)}<small>m</small></div>
@@ -619,7 +634,7 @@
       if (img) { img.src = probe.src; s.el.querySelector('.fig-credit')?.remove(); }
       else {   // 没有小图的站（南极洛、回家）：停掉视频，用自己的照片当封面，去掉素材署名
         const v = s.el.querySelector('.media video');
-        v.removeAttribute('src'); v.poster = probe.src; v.load(); s.el.querySelector('.media .credit')?.remove();
+        v.removeAttribute('src'); v.dataset.poster = v.poster = probe.src; v.load(); s.el.querySelector('.media .credit')?.remove();
       }
       s.img = probe.src;
       document.querySelector(`.card[data-i="${i}"] img`).src = probe.src;
@@ -628,13 +643,15 @@
     probe.src = s.el.dataset.own;
   });
 
-  // ---------- 视频：进入视野才加载、播放 ----------
-  if (!reduce) {
-    const vio = new IntersectionObserver((es) => es.forEach(({ target: v, isIntersecting }) => {
-      if (isIntersecting) { v.preload = 'auto'; v.play().catch(() => {}); } else v.pause();
-    }), { rootMargin: '300px 0px' });
-    document.querySelectorAll('video.bg').forEach((v) => vio.observe(v));
-  }
+  // ---------- 视频：快到视野才设封面、加载、播放 ----------
+  // 省流量模式、2G/3G 或减少动效时只显示封面，不下视频（Safari 没有 navigator.connection，照常播）
+  const net = navigator.connection, still = reduce || net?.saveData || /2g|3g/.test(net?.effectiveType || '');
+  const vio = new IntersectionObserver((es) => es.forEach(({ target: v, isIntersecting }) => {
+    if (!isIntersecting) { v.pause(); return; }
+    if (!v.getAttribute('poster')) v.poster = v.dataset.poster;
+    if (!still) { v.preload = 'auto'; v.play().catch(() => {}); }
+  }), { rootMargin: '600px 0px' });
+  document.querySelectorAll('video.bg').forEach((v) => vio.observe(v));
 
   // ---------- 账本 ----------
   $('rows').innerHTML = COST.map(([n, lo, hi]) =>

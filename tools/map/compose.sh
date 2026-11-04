@@ -14,5 +14,7 @@ pts=$(node -e '
 convert -size "${W}x${H}" xc:black -fill none -stroke white -strokewidth $((REACH * 2)) -draw "stroke-linecap round stroke-linejoin round polyline $pts" -blur 0x$((REACH / 2)) near.png
 convert elev.png -colorspace gray -blur 0x2 near.png -fx "u - (1 - v) * $FAR / 3500 > ($T - 2000) / 3500" -blur 0x"$BLUR" -level 45%,55% m.png
 convert m.png -blur 0x14 -level 0,140% \( +clone -fill '#3A3F33' -colorize 100 \) +swap -alpha off -compose copy-opacity -composite -channel A -evaluate multiply .45 +channel shadow.png
-convert sea.png \( shadow.png -geometry +8+12 \) -compose over -composite \( land.png m.png -alpha off -compose copy-opacity -composite \) -compose over -composite -quality "$Q" -define webp:method=6 "$OUT"
+convert sea.png \( shadow.png -geometry +8+12 \) -compose over -composite \( land.png m.png -alpha off -compose copy-opacity -composite \) -compose over -composite final.png
+# 用 ffmpeg 编 WebP：ImageMagick 写 WebP 会忽略 -quality
+ffmpeg -hide_banner -loglevel error -y -i final.png -c:v libwebp -quality "$Q" -compression_level 6 "$OUT"
 ls -la "$OUT"

@@ -10,10 +10,11 @@
 </style></head>
 <body><div id="map"></div>
 <script>
+  // 虎跳峡取高路上的中途客栈（住的地方）；南极洛取一到五号湖（OSM 里叫“南极洛”的点是山腰的村子，不是湖群）
   const P = {
-    kunming: [102.7097, 25.0453], lijiang: [100.2353, 26.8739], hutiaoxia: [100.1206, 27.2044], xgll: [99.7076, 27.8105], feilaisi: [98.8803, 28.4463],
+    kunming: [102.7097, 25.0453], lijiang: [100.2353, 26.8739], hutiaoxia: [100.1346, 27.2406], xgll: [99.7076, 27.8105], feilaisi: [98.8803, 28.4463],
     yubeng: [98.788, 28.386], shenpu: [98.7549, 28.3671], binghu: [98.7472, 28.4080], badi: [99.0051, 27.8724],
-    nanjiluo: [98.8856, 27.9213], chengdu: [104.0657, 30.6595],
+    nanjiluo: [98.8040, 27.9155], chengdu: [104.0657, 30.6595],
   };
   const ROUTE = ['kunming', 'lijiang', 'hutiaoxia', 'xgll', 'feilaisi', 'yubeng', 'shenpu', 'yubeng', 'binghu', 'yubeng', 'feilaisi', 'badi', 'nanjiluo', 'badi', 'xgll', 'chengdu'];
   // 每个片段：镜头起点、整段转多少度、路线画到第几个点。地名不标，页面上的字会压在上面index.html 里用作背景循环视频
