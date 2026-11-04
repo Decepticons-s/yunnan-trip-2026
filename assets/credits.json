@@ -24,18 +24,6 @@
   ]
  },
  {
-  "file": "assets/alpenglow.jpg",
-  "title": "Kawagebo 卡瓦格博, Meili Snow Mountains 梅里雪山, Yunnan, 2009 (51993577600).jpg",
-  "page": "https://commons.wikimedia.org/wiki/File:Kawagebo_%E5%8D%A1%E7%93%A6%E6%A0%BC%E5%8D%9A,_Meili_Snow_Mountains_%E6%A2%85%E9%87%8C%E9%9B%AA%E5%B1%B1,_Yunnan,_2009_(51993577600).jpg",
-  "artist": "JL Cogburn",
-  "license": "CC BY-SA 2.0",
-  "license_url": "https://creativecommons.org/licenses/by-sa/2.0",
-  "size": [
-   3840,
-   2571
-  ]
- },
- {
   "file": "assets/lijiang.jpg",
   "title": "Lijiang Yunnan Old-town-02.jpg",
   "page": "https://commons.wikimedia.org/wiki/File:Lijiang_Yunnan_Old-town-02.jpg",
@@ -80,14 +68,6 @@
   "license_url": "https://creativecommons.org/licenses/by-sa/4.0"
  },
  {
-  "file": "assets/video/lijiang.mp4",
-  "title": "Lijiang, Yunnan The Most Beautiful Fairytale Town in China (4K UHD).webm",
-  "page": "https://commons.wikimedia.org/wiki/File:Lijiang,_Yunnan_The_Most_Beautiful_Fairytale_Town_in_China_(4K_UHD).webm",
-  "artist": "DuckTravel",
-  "license": "CC BY-SA 4.0",
-  "note": "1398s 起截取 9 秒，裁掉顶部水印区并缩放"
- },
- {
   "file": "assets/video/{hutiaoxia,xianggelila,meili,yubeng,nanjiluo}.mp4",
   "title": "三维地形渲染",
   "artist": "本页自制",
@@ -117,5 +97,31 @@
    1080
   ],
   "note": "截取 70.25–74.35 s 和 31.0–36.35 s，裁掉左上角台标"
+ },
+ {
+  "file": "assets/video/lijiang-yulong.mp4",
+  "title": "Pixabay video 344253（丽江黑龙潭、玉龙雪山）",
+  "page": "https://pixabay.com/videos/id-344253/",
+  "artist": "Yuxuan-Ma",
+  "license": "Pixabay Content License",
+  "license_url": "https://pixabay.com/service/license-summary/",
+  "size": [
+   1920,
+   1080
+  ],
+  "note": "裁掉左右黑边，取 0–11.9 s 做首尾交叉淡化循环"
+ },
+ {
+  "file": "assets/video/chengdu-panda.mp4",
+  "title": "Chengdu Research Base of Giant Panda Breeding-P1680515 Date 2019-12-27.webm",
+  "page": "https://commons.wikimedia.org/wiki/File:Chengdu_Research_Base_of_Giant_Panda_Breeding-P1680515_Date_2019-12-27.webm",
+  "artist": "Josep Panadero",
+  "license": "CC BY-SA 4.0",
+  "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+  "size": [
+   3840,
+   2160
+  ],
+  "note": "用 Commons 的 1080p 转码，取 22–35.5 s 做首尾交叉淡化循环"
  }
 ]

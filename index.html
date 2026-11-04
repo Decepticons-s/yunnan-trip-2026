@@ -114,6 +114,7 @@
     .ink { display: inline-block; animation: ink linear both; animation-timeline: view(); animation-range: cover calc(4% + var(--i) * 4%) cover calc(26% + var(--i) * 4%); }
     @keyframes ink { from { opacity: 0; filter: blur(16px); transform: translateY(.22em); } }
   }
+  .plate.deep::before { background: linear-gradient(180deg, rgba(11, 18, 32, .45) 0%, rgba(11, 18, 32, .3) 30%, rgba(11, 18, 32, .7) 60%, rgba(11, 18, 32, .96) 100%); }   /* 背景太亮时压暗，保证字看得清 */
   .plate-body { padding-block: 0 clamp(56px, 10vh, 112px); display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: clamp(32px, 6vw, 96px); align-items: end; }
   .plate .date { font-family: var(--latin); font-style: italic; font-size: clamp(1.3rem, 2.2vw, 1.8rem); color: var(--gold); }
   .plate h2 { margin: 0; font-family: var(--serif); font-weight: 300; font-size: clamp(3.6rem, 9vw, 9.5rem); line-height: 1; letter-spacing: .1em; white-space: nowrap; }
@@ -326,7 +327,7 @@
 
 <!-- 丽江 -->
 <section class="plate" data-own="photos/lijiang.jpg">
-  <video class="bg" src="assets/video/lijiang.mp4" poster="assets/video/lijiang.jpg" muted loop playsinline preload="none" aria-hidden="true"></video>
+  <video class="bg" src="assets/video/lijiang-yulong.mp4" poster="assets/video/lijiang-yulong.jpg" muted loop playsinline preload="none" aria-hidden="true"></video>
   <figure class="inset reveal">
     <img src="assets/lijiang.jpg" alt="丽江古城的水车" loading="lazy">
     <figcaption>古城的水车</figcaption>
@@ -349,7 +350,7 @@
       </dl>
     </div>
   </div>
-  <span class="credit">视频：<a href="https://commons.wikimedia.org/wiki/File:Lijiang,_Yunnan_The_Most_Beautiful_Fairytale_Town_in_China_(4K_UHD).webm">DuckTravel</a>，CC BY-SA 4.0</span>
+  <span class="credit">视频：黑龙潭和玉龙雪山，<a href="https://pixabay.com/videos/id-344253/">Yuxuan-Ma</a>，Pixabay</span>
 </section>
 
 <!-- 虎跳峡 -->
@@ -488,8 +489,8 @@
 </section>
 
 <!-- 回家 -->
-<section class="plate" data-own="photos/chengdu.jpg">
-  <img src="assets/alpenglow.jpg" alt="傍晚的梅里雪山" loading="lazy">
+<section class="plate deep" data-own="photos/chengdu.jpg">
+  <video class="bg" src="assets/video/chengdu-panda.mp4" poster="assets/video/chengdu-panda.jpg" muted loop playsinline preload="none" aria-hidden="true"></video>
   <div class="plate-body wrap">
     <div class="reveal">
       <div class="date">19 — 21 November</div>
@@ -507,7 +508,7 @@
       </dl>
     </div>
   </div>
-  <span class="credit">照片：<a href="https://commons.wikimedia.org/wiki/File:Kawagebo_%E5%8D%A1%E7%93%A6%E6%A0%BC%E5%8D%9A,_Meili_Snow_Mountains_%E6%A2%85%E9%87%8C%E9%9B%AA%E5%B1%B1,_Yunnan,_2009_(51993577600).jpg">JL Cogburn</a>，CC BY-SA 2.0</span>
+  <span class="credit">视频：成都大熊猫繁育研究基地，<a href="https://commons.wikimedia.org/wiki/File:Chengdu_Research_Base_of_Giant_Panda_Breeding-P1680515_Date_2019-12-27.webm">Josep Panadero</a>，CC BY-SA 4.0</span>
 </section>
 
 <!-- 账本 -->
@@ -544,18 +545,19 @@
     <div>
       <h4>照片</h4>
       <ul>
-        <li>日照金山、傍晚的梅里：JL Cogburn，CC BY-SA 2.0</li>
+        <li>日照金山：JL Cogburn，CC BY-SA 2.0</li>
         <li>卡瓦格博：瑞丽江的河水，CC BY-SA 4.0</li>
         <li>昆明红嘴鸥视频：中国新闻社，CC BY 3.0，截取两段并裁掉台标</li>
         <li>过桥米线：Liuxingy，CC BY-SA 4.0</li>
-        <li>丽江古城视频：DuckTravel，CC BY-SA 4.0</li>
+        <li>丽江黑龙潭和玉龙雪山视频：Yuxuan-Ma，Pixabay 许可</li>
+        <li>成都大熊猫视频：Josep Panadero，CC BY-SA 4.0</li>
         <li>丽江古城：CEphoto, Uwe Aranas，CC BY-SA 3.0</li>
         <li>独克宗古城：祝鱼贵，CC BY-SA 4.0</li>
         <li>虎跳峡、香格里拉、梅里雪山、雨崩、南极洛的背景视频：用下面的卫星影像和地形数据渲染</li>
         <li>虎跳峡：Alexander Savin，CC BY 2.0</li>
         <li>冰湖：christiali，CC BY 3.0</li>
       </ul>
-      <p>以上照片来自 Wikimedia Commons，按原许可证使用，原图链接在各图右下角。</p>
+      <p>以上素材来自 Wikimedia Commons 和 Pixabay，按各自的许可使用，原链接在各图右下角。</p>
     </div>
     <div>
       <h4>地图和数据</h4>
