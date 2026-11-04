@@ -1,17 +1,12 @@
 <!doctype html>
 <html lang="zh-CN"><head><meta charset="utf-8">
-<!-- 离线渲染飞越视频用的页面，由 render.mjs 打开；网页本身不加载它 -->
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/noto-serif-sc@5.3.1/300.css">
+<!-- 离线渲染地形背景视频用的页面，由 render.mjs 打开；网页本身不加载它 -->
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/maplibre-gl@5.16.0/dist/maplibre-gl.css">
 <script src="https://cdn.jsdelivr.net/npm/maplibre-gl@5.16.0/dist/maplibre-gl.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/maplibre-contour@0.1.0/dist/index.min.js"></script>
 <style>
   html, body, #map { margin: 0; height: 100%; background: #05080F; color: #F3F1EC; }
   .maplibregl-ctrl-attrib, .maplibregl-ctrl-logo { display: none !important; }
-  .pin { display: flex; align-items: center; gap: 8px; white-space: nowrap; }
-  .pin > * { opacity: 0; }
-  .pin.on > * { opacity: 1; }
-  .pin i { width: 9px; height: 9px; border-radius: 50%; background: #F2B35B; box-shadow: 0 0 0 3px rgba(242, 179, 91, .25), 0 0 18px rgba(242, 179, 91, .8); }
-  .pin span { font-family: 'Noto Serif SC', serif; font-weight: 300; font-size: 15px; letter-spacing: .1em; text-shadow: 0 1px 8px rgba(0, 0, 0, .9); }
 </style></head>
 <body><div id="map"></div>
 <script>
@@ -20,41 +15,39 @@
     yubeng: [98.788, 28.386], shenpu: [98.7549, 28.3671], binghu: [98.7472, 28.4080], badi: [99.0051, 27.8724],
     nanjiluo: [98.8856, 27.9213], chengdu: [104.0657, 30.6595],
   };
-  const LABEL = { kunming: '昆明', lijiang: '丽江', hutiaoxia: '虎跳峡', xgll: '香格里拉', feilaisi: '飞来寺', yubeng: '雨崩', shenpu: '神瀑', binghu: '冰湖', badi: '巴迪', nanjiluo: '南极洛', chengdu: '成都' };
   const ROUTE = ['kunming', 'lijiang', 'hutiaoxia', 'xgll', 'feilaisi', 'yubeng', 'shenpu', 'yubeng', 'binghu', 'yubeng', 'feilaisi', 'badi', 'nanjiluo', 'badi', 'xgll', 'chengdu'];
-  // 每一步的镜头和路线画到第几个点；顺序和 index.html 里的卡片一一对应
-  const STEPS = [
-    { cam: { center: [100.75, 26.75], zoom: 7.0, pitch: 35, bearing: -12 }, upto: 0 },
-    { cam: { center: [102.69, 24.93], zoom: 10.3, pitch: 60, bearing: 200 }, upto: 1 },
-    { cam: { center: [100.21, 26.98], zoom: 10.3, pitch: 62, bearing: 4 }, upto: 2 },
-    { cam: { center: [100.115, 27.205], zoom: 11.6, pitch: 64, bearing: 48 }, upto: 3 },
-    { cam: { center: [99.70, 27.84], zoom: 10.6, pitch: 50, bearing: -24 }, upto: 4 },
-    { cam: { center: [98.78, 28.44], zoom: 10.9, pitch: 66, bearing: 268 }, upto: 5 },
-    { cam: { center: [98.775, 28.395], zoom: 11.8, pitch: 64, bearing: 300 }, upto: 8 },
-    { cam: { center: [98.737, 28.414], zoom: 12.4, pitch: 66, bearing: 292 }, upto: 9 },
-    { cam: { center: [98.915, 27.915], zoom: 11.6, pitch: 64, bearing: 282 }, upto: 13 },
-    { cam: { center: [101.4, 27.9], zoom: 6.2, pitch: 0, bearing: 0 }, upto: 16 },
-  ];
+  // 每个片段：镜头起点、整段转多少度、路线画到第几个点。地名不标，页面上的字会压在上面index.html 里用作背景循环视频
+  const CLIPS = {
+    nanjiluo: { cam: { center: [98.915, 27.915], zoom: 11.6, pitch: 64, bearing: 282 }, turn: 24, upto: 13 },
+  };
+  const clip = CLIPS[new URLSearchParams(location.search).get('clip')];
 
-  // 竖屏：卡片在下面，目标放到上半屏，镜头稍微拉远；横屏：卡片在左边，目标往右放
-  const port = new URLSearchParams(location.search).get('o') === 'port';
-  const pad = () => port ? { top: innerHeight * 0.08, bottom: innerHeight * 0.36, left: 0, right: 0 } : { left: innerWidth * 0.3, top: 0, bottom: 0, right: 0 };
-  const dz = port ? -0.7 : 0;
-
+  // 不用卫星图：卫星图在这片山里分辨率不够、带云，斜着看会糊。改成按海拔上色 + 晨光山影 + 等高线，低分辨率也干净
+  const DEM = 'https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png';
+  const demSource = new mlcontour.DemSource({ url: DEM, encoding: 'terrarium', maxzoom: 13, worker: true });
+  demSource.setupMaplibre(maplibregl);
   const map = new maplibregl.Map({
     container: 'map', interactive: false, attributionControl: false, maxPitch: 80, fadeDuration: 0,
-    ...STEPS[0].cam,
+    ...clip.cam,
     style: {
       version: 8,
       sources: {
-        sat: { type: 'raster', tileSize: 256, maxzoom: 17, tiles: ['https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}'] },
-        dem: { type: 'raster-dem', encoding: 'terrarium', tileSize: 256, maxzoom: 13, tiles: ['https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png'] },
-        route: { type: 'geojson', data: { type: 'FeatureCollection', features: [] } },
+        dem: { type: 'raster-dem', encoding: 'terrarium', tileSize: 256, maxzoom: 13, tiles: [DEM] },
+        shade: { type: 'raster-dem', encoding: 'terrarium', tileSize: 256, maxzoom: 13, tiles: [DEM] },
+        contours: { type: 'vector', maxzoom: 14, tiles: [demSource.contourProtocolUrl({ thresholds: { 6: [500, 1000], 9: [200, 1000], 11: [100, 500], 12: [50, 250] }, elevationKey: 'ele', levelKey: 'level', contourLayer: 'contours' })] },
+        osm: { type: 'vector', url: 'https://tiles.openfreemap.org/planet' },
+        route: { type: 'geojson', data: { type: 'Feature', geometry: { type: 'LineString', coordinates: ROUTE.slice(0, clip.upto).map((k) => P[k]) } } },
         full: { type: 'geojson', data: { type: 'Feature', geometry: { type: 'LineString', coordinates: ROUTE.map((k) => P[k]) } } },
       },
       layers: [
         { id: 'bg', type: 'background', paint: { 'background-color': '#0B1220' } },
-        { id: 'sat', type: 'raster', source: 'sat', paint: { 'raster-saturation': -0.15, 'raster-contrast': 0.12, 'raster-brightness-max': 0.92, 'raster-fade-duration': 0 } },
+        { id: 'relief', type: 'color-relief', source: 'shade', paint: { 'color-relief-color': ['interpolate', ['linear'], ['elevation'],
+          0, '#0A1120', 1500, '#13203A', 2500, '#1C2C4B', 3300, '#2C3B5C', 4000, '#4A5675', 4500, '#9AA2B4', 4900, '#E2E3E4', 5500, '#FFFFFF'] } },
+        { id: 'hill', type: 'hillshade', source: 'shade', paint: { 'hillshade-illumination-direction': 100, 'hillshade-illumination-anchor': 'map', 'hillshade-exaggeration': 0.75,
+          'hillshade-shadow-color': '#02040A', 'hillshade-highlight-color': 'rgba(243, 241, 236, .3)', 'hillshade-accent-color': '#0B1220' } },   // 光从东边来；金色只留给路线
+        { id: 'contour', type: 'line', source: 'contours', 'source-layer': 'contours', paint: { 'line-color': '#F3F1EC', 'line-opacity': ['match', ['get', 'level'], 1, 0.22, 0.09], 'line-width': ['match', ['get', 'level'], 1, 0.8, 0.5] } },
+        { id: 'lake', type: 'fill', source: 'osm', 'source-layer': 'water', paint: { 'fill-color': '#2C4A6B', 'fill-opacity': 0.85 } },
+        { id: 'river', type: 'line', source: 'osm', 'source-layer': 'waterway', filter: ['==', ['get', 'class'], 'river'], paint: { 'line-color': '#4E7BA6', 'line-opacity': 0.8, 'line-width': ['interpolate', ['linear'], ['zoom'], 7, 0.8, 12, 2.4] } },
         { id: 'full', type: 'line', source: 'full', paint: { 'line-color': '#F3F1EC', 'line-opacity': 0.28, 'line-width': 1.2, 'line-dasharray': [2, 3] } },
         { id: 'glow', type: 'line', source: 'route', layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': '#F2B35B', 'line-width': 9, 'line-blur': 8, 'line-opacity': 0.45 } },
         { id: 'route', type: 'line', source: 'route', layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': '#FFD58F', 'line-width': 2.4 } },
@@ -63,46 +56,11 @@
       sky: { 'sky-color': '#1C2A4D', 'horizon-color': '#E7A970', 'fog-color': '#0B1220', 'sky-horizon-blend': 0.7, 'horizon-fog-blend': 0.6, 'fog-ground-blend': 0.55, 'atmosphere-blend': 0 },
     },
   });
-  const pins = {};
-  for (const k of Object.keys(P)) {
-    const el = document.createElement('div');
-    el.className = 'pin'; el.innerHTML = `<i></i><span>${LABEL[k]}</span>`;
-    pins[k] = new maplibregl.Marker({ element: el, anchor: 'left' }).setLngLat(P[k]).addTo(map);
-  }
-
-  // 两张卡片之间插值镜头，前后各停 30% 留给读字；两地相隔远时中途把镜头拉高，像 flyTo
-  const lerp = (a, b, t) => a + (b - a) * t;
+  window.ready = new Promise((r) => map.once('load', r));
+  // 画片段的第 u（0–1）处，等瓦片全部加载完再返回。两头缓动，正放接倒放时不会顿一下
   const ease = (t) => t * t * (3 - 2 * t);
-  function camAt(s) {
-    const i = Math.min(Math.floor(s), STEPS.length - 2);
-    const t = ease(Math.min(1, Math.max(0, (s - i - 0.3) / 0.4)));
-    const A = STEPS[i].cam, B = STEPS[i + 1].cam;
-    const d = Math.hypot(B.center[0] - A.center[0], B.center[1] - A.center[1]);
-    const lift = Math.max(0, Math.min(3, Math.log2(d / 0.08))) * 0.9;
-    const db = ((B.bearing - A.bearing + 540) % 360) - 180;
-    return { i, t, cam: {
-      center: [lerp(A.center[0], B.center[0], t), lerp(A.center[1], B.center[1], t)],
-      zoom: lerp(A.zoom, B.zoom, t) - lift * Math.sin(Math.PI * t) + dz,
-      pitch: lerp(A.pitch, B.pitch, t),
-      bearing: A.bearing + db * t + s * 5,   // 一直随滚动慢慢转，停留时画面也在动
-      padding: pad(),
-    } };
-  }
-  // 路线画到第 c 个点（小数：最后一段画一部分）
-  function routeTo(c) {
-    const n = Math.floor(c), f = c - n, pts = ROUTE.slice(0, n).map((k) => P[k]);
-    if (n > 0 && n < ROUTE.length && f > 0) { const a = P[ROUTE[n - 1]], b = P[ROUTE[n]]; pts.push([lerp(a[0], b[0], f), lerp(a[1], b[1], f)]); }
-    return pts;
-  }
-
-  window.ready = Promise.all([new Promise((r) => map.once('load', r)), document.fonts.ready]);
-  // 画第 s 步（小数），等瓦片全部加载完再返回
-  window.renderAt = (s) => new Promise((res) => {
-    const { i, t, cam } = camAt(s), c = lerp(STEPS[i].upto, STEPS[i + 1].upto, t);
-    const pts = routeTo(c), seen = new Set(ROUTE.slice(0, Math.floor(c + 1e-6)));
-    map.getSource('route').setData(pts.length > 1 ? { type: 'Feature', geometry: { type: 'LineString', coordinates: pts } } : { type: 'FeatureCollection', features: [] });
-    for (const k of Object.keys(pins)) pins[k].getElement().classList.toggle('on', seen.has(k));
-    map.jumpTo(cam);
+  window.renderAt = (u) => new Promise((res) => {
+    map.jumpTo({ ...clip.cam, bearing: clip.cam.bearing + clip.turn * ease(u) });
     map.once('idle', res); map.triggerRepaint();
   });
 </script>

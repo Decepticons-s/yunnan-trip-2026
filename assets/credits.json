@@ -60,18 +60,10 @@
   ]
  },
  {
-  "file": "assets/xianggelila.jpg",
-  "title": "20260225 Skyline of Dukezong Ancient Town Shangri-La 06.jpg",
-  "page": "https://commons.wikimedia.org/wiki/File:20260225_Skyline_of_Dukezong_Ancient_Town_Shangri-La_06.jpg",
-  "artist": "祝鱼贵",
-  "license": "CC BY-SA 4.0",
-  "license_url": "https://creativecommons.org/licenses/by-sa/4.0"
- },
- {
-  "file": "assets/video/{hutiaoxia,xianggelila,meili,yubeng,nanjiluo}.mp4",
+  "file": "assets/video/nanjiluo.mp4",
   "title": "三维地形渲染",
   "artist": "本页自制",
-  "license": "影像 Esri World Imagery；地形 Mapzen Terrain Tiles (AWS)"
+  "license": "地形 Mapzen Terrain Tiles (AWS)；河流湖泊 © OpenStreetMap 贡献者（ODbL），经 OpenFreeMap"
  },
  {
   "file": "assets/mixian.jpg",
@@ -123,5 +115,65 @@
    2160
   ],
   "note": "用 Commons 的 1080p 转码，取 22–35.5 s 做首尾交叉淡化循环"
+ },
+ {
+  "file": "assets/hutiaoxia-gaolu.jpg",
+  "title": "Tiger Leaping Gorge. Unforgettable and unforgotten.JPG",
+  "page": "https://commons.wikimedia.org/wiki/File:Tiger_Leaping_Gorge._Unforgettable_and_unforgotten.JPG",
+  "artist": "StateStreet",
+  "license": "CC BY-SA 3.0",
+  "license_url": "https://creativecommons.org/licenses/by-sa/3.0",
+  "size": [
+   3648,
+   2736
+  ]
+ },
+ {
+  "file": "assets/dukezong.jpg",
+  "title": "20260225 Skyline of Dukezong Ancient Town Shangri-La 12.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:20260225_Skyline_of_Dukezong_Ancient_Town_Shangri-La_12.jpg",
+  "artist": "祝鱼贵",
+  "license": "CC BY-SA 4.0",
+  "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+  "size": [
+   4032,
+   3024
+  ]
+ },
+ {
+  "file": "assets/dukezong-baita.jpg",
+  "title": "Dukezong (21005894600).jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Dukezong_(21005894600).jpg",
+  "artist": "Luca Casartelli",
+  "license": "CC BY-SA 2.0",
+  "license_url": "https://creativecommons.org/licenses/by-sa/2.0",
+  "size": [
+   2048,
+   1356
+  ]
+ },
+ {
+  "file": "assets/meili-sunrise.jpg",
+  "title": "Kawagebo 卡瓦格博, Meili Snow Mountains 梅里雪山, Yunnan, 2009 - 51993029651.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Kawagebo_%E5%8D%A1%E7%93%A6%E6%A0%BC%E5%8D%9A,_Meili_Snow_Mountains_%E6%A2%85%E9%87%8C%E9%9B%AA%E5%B1%B1,_Yunnan,_2009_-_51993029651.jpg",
+  "artist": "JL Cogburn",
+  "license": "CC BY-SA 2.0",
+  "license_url": "https://creativecommons.org/licenses/by-sa/2.0",
+  "size": [
+   3872,
+   2592
+  ]
+ },
+ {
+  "file": "assets/yubeng.jpg",
+  "title": "Deqen, Yunnan, China - panoramio (23).jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Deqen,_Yunnan,_China_-_panoramio_(23).jpg",
+  "artist": "christiali",
+  "license": "CC BY 3.0",
+  "license_url": "https://creativecommons.org/licenses/by/3.0",
+  "size": [
+   3264,
+   2448
+  ]
  }
 ]
