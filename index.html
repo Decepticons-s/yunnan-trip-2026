@@ -222,12 +222,12 @@
     <div class="step" data-step="0"><div class="step-card">
       <div class="date">7 — 21 Nov</div><h3>滇西北</h3>
       <p>从昆明出发，到金沙江和澜沧江之间，一路往北、往高。金线是这次要走的路，示意，不是实际轨迹。</p>
-      <p class="step-cost">全程约 5,251–8,129 元</p>
+      <p class="step-cost">全程约 5,171–7,749 元</p>
     </div></div>
     <div class="step" data-step="1"><div class="step-card">
       <div class="date">11.08</div><h3>昆明</h3>
       <p>半夜十二点半落地。睡一觉起来，米线、菌子、鲜花饼，吃一整天。海拔一千九，先适应一下。</p>
-      <p class="step-cost">这一站约 860–1,380 元，含机票</p>
+      <p class="step-cost">这一站约 780–1,000 元，含机票</p>
     </div></div>
     <div class="step" data-step="2"><div class="step-card">
       <div class="date">11.09</div><h3>丽江</h3>
@@ -285,12 +285,12 @@
       <div class="date">Sun, 8 November</div>
       <h2>昆明</h2>
       <div class="coord latin">25°03′N 102°43′E　1890 m</div>
-      <div class="spend"><span class="latin">860 – 1,380</span>元，这一站</div>
+      <div class="spend"><span class="latin">780 – 1,000</span>元，这一站</div>
     </div>
     <div class="reveal">
       <p class="story">七号晚上八点五十从杭州起飞，半夜十二点半落地，直接去青旅睡觉。八号一整天什么都不赶，就是吃。十一月红嘴鸥刚飞回来，翠湖和滇池边都能看到。</p>
       <dl class="facts">
-        <dt>机票</dt><dd>杭州飞昆明，已订，按 600–900 元算</dd>
+        <dt>机票</dt><dd>杭州飞昆明，已订，520 元</dd>
         <dt>车</dt><dd>半夜从长水机场打车进城 80–120 元</dd>
         <dt>住</dt><dd>青旅床位两晚，每晚 40–80 元。入住日选七号，不然半夜到了没床</dd>
         <dt>吃</dt><dd>100–200 元</dd>
@@ -489,9 +489,9 @@
 <!-- 账本 -->
 <section class="ledger wrap" aria-labelledby="ledger-title">
   <h2 class="section-title" id="ledger-title">账本</h2>
-  <p class="section-lead">按攻略和平台参考价估的区间，一站一站算。成都住朋友家，不算在内；南极洛的 200 元押金会退回来。按类别看：交通 2,749–4,096，住宿 793–1,540，吃饭 820–1,320，门票 589–673，杂费 300–500。</p>
+  <p class="section-lead">按攻略和平台参考价估的区间，一站一站算。成都住朋友家，不算在内；南极洛的 200 元押金会退回来。按类别看：交通 2,669–3,716，住宿 793–1,540，吃饭 820–1,320，门票 589–673，杂费 300–500。</p>
   <div class="ledger-grid">
-    <div class="total latin reveal">5,251 – 8,129<small>元，一个人，十五天</small></div>
+    <div class="total latin reveal">5,171 – 7,749<small>元，一个人，十五天</small></div>
     <ul class="rows reveal" id="rows"></ul>
   </div>
 </section>
@@ -589,7 +589,7 @@
   }
 
   // ---------- 账本 ----------
-  const COST = [['昆明', 860, 1380], ['丽江', 260, 410], ['虎跳峡', 276, 475], ['香格里拉', 83, 150], ['飞来寺', 155, 310], ['雨崩', 1059, 1596], ['南极洛', 948, 1498], ['回家', 1310, 1810], ['杂费', 300, 500]];
+  const COST = [['昆明', 780, 1000], ['丽江', 260, 410], ['虎跳峡', 276, 475], ['香格里拉', 83, 150], ['飞来寺', 155, 310], ['雨崩', 1059, 1596], ['南极洛', 948, 1498], ['回家', 1310, 1810], ['杂费', 300, 500]];
   const MAX = 2000, fmt = (n) => n.toLocaleString('zh-CN');
   document.getElementById('rows').innerHTML = COST.map(([n, lo, hi]) =>
     `<li><span class="name">${n}</span><span class="track" aria-hidden="true"><span class="range" style="left:${lo / MAX * 100}%;width:${(hi - lo) / MAX * 100}%"></span></span><span class="val latin">${fmt(lo)} – ${fmt(hi)}</span></li>`).join('');
