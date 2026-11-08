@@ -11,8 +11,8 @@ import { P } from './places.mjs';
 const HERE = new URL('.', import.meta.url), ROOT = new URL('../../', import.meta.url);
 // 每张图：视图、画布、起始机位，keys 这些点（有标签的）自动取景到 box（画面百分比 [左, 右, 上, 下]）里。
 // 横图、竖图的 box 两个视图共用（全程横图的框在共用框里面，往右上收了一点），所以首屏 CSS 里 .map 的大小和位置不分视图；改 box 要同步改 CSS 里的这几个数
-const NW = ['lijiang', 'hutiaoxia', 'xgll', 'feilaisi', 'yubeng', 'nanjiluo', 'badi', 'kawagebo', 'yulong', 'lijiang>kunming', 'xgll>chengdu'];
-const ALL = ['hangzhou', 'kunming', 'lijiang', 'hutiaoxia', 'xgll', 'feilaisi', 'yubeng', 'nanjiluo', 'chengdu', 'kawagebo'];
+const NW = ['lijiang', 'hutiaoxia', 'xgll', 'feilaisi', 'yubeng', 'kawagebo', 'yulong', 'lijiang>kunming', 'xgll>chengdu'];
+const ALL = ['hangzhou', 'kunming', 'lijiang', 'hutiaoxia', 'xgll', 'feilaisi', 'yubeng', 'chengdu', 'kawagebo'];
 const SHOTS = {
   // 宽屏：往北偏东 20° 看，路线从右下的丽江斜着走到左上的梅里雪山
   nw: { view: 'nw', size: [2400, 1500], cam: 'lon=99.81&lat=27.38&z=8.6&pitch=64&bearing=20&fov=50&ex=2.6', keys: NW, box: [22, 70, 38, 67], out: [2400, 55, 0.76] },
@@ -22,8 +22,8 @@ const SHOTS = {
   all: { view: 'all', size: [2400, 1500], cam: 'lon=106.5&lat=27.6&z=5.9&pitch=62&bearing=60&fov=50&ex=4&globe=1', keys: ALL, box: [30, 70, 38, 62], out: [2400, 55, 0.76] },
   'all-m': { view: 'all', size: [1200, 1800], cam: 'lon=106.5&lat=28.0&z=5.6&pitch=62&bearing=65&fov=55&ex=4&globe=1', keys: ALL, box: [26, 74, 30, 78], out: [1080, 55] },
 };
-// 页面用到的点：站、巴迪、两座雪山、图外去向的末端和方向点
-const KEEP = /^(hangzhou|kunming|lijiang|hutiaoxia|xgll|feilaisi|yubeng|nanjiluo|chengdu|badi|kawagebo|yulong)$|>/;
+// 页面用到的点：站、两座雪山、图外去向的末端和方向点
+const KEEP = /^(hangzhou|kunming|lijiang|hutiaoxia|xgll|feilaisi|yubeng|chengdu|kawagebo|yulong)$|>/;
 
 const args = process.argv.slice(2), ref = args.includes('--ref');
 const names = args.filter((a) => !a.startsWith('--'));

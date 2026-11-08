@@ -60,12 +60,6 @@
   ]
  },
  {
-  "file": "assets/video/nanjiluo.mp4",
-  "title": "三维地形渲染",
-  "artist": "本页自制",
-  "license": "地形 Mapzen Terrain Tiles (AWS)；河流湖泊 © OpenStreetMap 贡献者（ODbL），经 OpenFreeMap"
- },
- {
   "file": "assets/mixian.webp",
   "title": "云南过桥米线.jpg",
   "page": "https://commons.wikimedia.org/wiki/File:%E4%BA%91%E5%8D%97%E8%BF%87%E6%A1%A5%E7%B1%B3%E7%BA%BF.jpg",

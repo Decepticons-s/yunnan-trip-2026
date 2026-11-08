@@ -46,10 +46,10 @@
   });
 
   // 每个视图画哪些段：skip 不画；stubs 是图外的去向，只沿路线画一截（[从哪, 往哪, km]），末端放标签；fly 是图里的飞机段（整段大圆航线）。
-  // 全程图把杭州也框进图里：去程、回程两段航线在杭州汇合，杭州只出现一次。badi-xgll 走的是德钦那条路，和来时的路重合，不重复画
+  // 全程图把杭州也框进图里：去程、回程两段航线在杭州汇合，杭州只出现一次。出雨崩回香格里拉走来时的路，route.geojson 里没有单独这一段
   const VIEW = {
-    nw: { skip: ['kunming-lijiang', 'badi-xgll'], stubs: [['lijiang', 'kunming', num('ks', 45)], ['xgll', 'chengdu', num('cs', 70)]], fly: [] },
-    all: { skip: ['badi-xgll'], stubs: [], fly: [['hangzhou', 'kunming'], ['xgll', 'chengdu'], ['chengdu', 'hangzhou']] },
+    nw: { skip: ['kunming-lijiang'], stubs: [['lijiang', 'kunming', num('ks', 45)], ['xgll', 'chengdu', num('cs', 70)]], fly: [] },
+    all: { skip: [], stubs: [], fly: [['hangzhou', 'kunming'], ['xgll', 'chengdu'], ['chengdu', 'hangzhou']] },
   }[q.get('view') || 'nw'];
   const FLY = new Set(['xgll-chengdu', 'kunming-hangzhou', 'chengdu-hangzhou']);
   const ends = {};
