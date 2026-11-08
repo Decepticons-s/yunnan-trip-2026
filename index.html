@@ -319,7 +319,7 @@
     <span class="chip">天数<b>15</b></span>
     <span class="chip">最高<b>4,150 m</b></span>
     <span class="chip">徒步<b>5 天</b></span>
-    <span class="chip">预算<b>5,171 – 7,749 元</b></span>
+    <span class="chip">预算<b>5,066 – 7,554 元</b></span>
   </div>
 
   <span class="map-credit">卫星图：Sentinel-2 cloudless 2023 © EOX，地形：Mapzen，道路 © OpenStreetMap</span>
@@ -534,9 +534,9 @@
 <section class="sec wrap" id="ledger" aria-labelledby="ledger-title">
   <span class="eyebrow">一个人，十五天</span>
   <h2 class="sec-title" id="ledger-title">账本</h2>
-  <p class="sec-lead">按攻略和平台参考价估的区间，一站一站算。成都住朋友家，不算在内；南极洛的 200 元押金会退回来。按类别看：交通 2,669–3,716，住宿 793–1,540，吃饭 820–1,320，门票 589–673，杂费 300–500。</p>
+  <p class="sec-lead">按攻略和平台参考价估的区间，一站一站算，昆明按到了以后的实际价。成都住朋友家，不算在内；南极洛的 200 元押金会退回来。按类别看：交通 2,604–3,621，住宿 753–1,440，吃饭 820–1,320，门票 589–673，杂费 300–500。</p>
   <div class="panel ledger-grid">
-    <div class="total">5,171 – 7,749<small>元，一个人，十五天</small></div>
+    <div class="total">5,066 – 7,554<small>元，一个人，十五天</small></div>
     <ul class="rows" id="rows"></ul>
   </div>
 </section>
@@ -585,7 +585,7 @@
       <ul>
         <li>首屏地图：卫星图 <a href="https://s2maps.eu">Sentinel-2 cloudless 2023</a>，EOX IT Services GmbH，含经过处理的 Copernicus Sentinel 数据（2023），<a href="https://creativecommons.org/licenses/by-nc-sa/4.0/">CC BY-NC-SA 4.0</a>；地形 Mapzen Terrain Tiles（AWS）；路线按 © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> 贡献者的道路和步道数据（OSRM 路由）画</li>
         <li>南极洛的视频：地形 Mapzen Terrain Tiles；河流湖泊 © OpenStreetMap 贡献者，经 OpenFreeMap。都用 MapLibre 预先渲染</li>
-        <li>首屏地图上的路线是按道路和步道算出来的大致走法，不是自己走的轨迹；地形高度放大了两倍多。海拔线按每天的落脚点画。神瀑、巴迪的海拔按地形数据估。海拔和价格都是约数，2026 年 11 月 4 日整理</li>
+        <li>首屏地图上的路线是按道路和步道算出来的大致走法，不是自己走的轨迹；地形高度放大了两倍多。海拔线按每天的落脚点画。神瀑、巴迪的海拔按地形数据估。海拔和价格都是约数（昆明一站是实际价），2026 年 11 月 4 日整理，11 月 8 日更新</li>
         <li>版式参考 Dribbble 上的 TheTrail 徒步仪表盘设计；首屏的航拍路线和立牌参考了网上一张西湖徒步线的示意图</li>
       </ul>
       <h4>参考</h4>
@@ -605,7 +605,7 @@
   const LV = { easy: '轻松', mid: '中等', hard: '累' };
 
   // ---------- 账本数据：[站, 低, 高]，前八项和下面的 .stop 一一对应 ----------
-  const COST = [['昆明', 780, 1000], ['丽江', 260, 410], ['虎跳峡', 276, 475], ['香格里拉', 83, 150], ['飞来寺', 155, 310], ['雨崩', 1059, 1596], ['南极洛', 948, 1498], ['回家', 1310, 1810], ['杂费', 300, 500]];
+  const COST = [['昆明', 675, 805], ['丽江', 260, 410], ['虎跳峡', 276, 475], ['香格里拉', 83, 150], ['飞来寺', 155, 310], ['雨崩', 1059, 1596], ['南极洛', 948, 1498], ['回家', 1310, 1810], ['杂费', 300, 500]];
   const MAX = 2000;
 
   // ---------- 每一站：数据从 .stop 里读，首屏的地图、卡片、详情卡都用它 ----------
