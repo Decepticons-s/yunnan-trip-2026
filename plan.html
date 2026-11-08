@@ -35,7 +35,16 @@
   .seg { display: flex; gap: 4px; padding: 6px; border-radius: 40px; }
   .seg a { padding: 9px 22px; border-radius: 30px; font-size: 15px; text-decoration: none; }
   .seg a:hover { background: rgba(0, 0, 0, .12); }
-  .aux { justify-self: end; }
+  /* 第一个按钮回首页，样子照首页顶栏“路线”那个深色的；右边的“← 首页”只在手机上显示（手机上分段导航藏起来了） */
+  .seg a.home { display: flex; align-items: center; gap: 10px; padding-left: 9px; background: var(--ink); }
+  .seg a.home:hover { background: #000; }
+  .seg a.home i { width: 26px; height: 26px; border-radius: 50%; background: rgba(255, 255, 255, .14); display: grid; place-items: center; font-style: normal; font-size: 12px; }
+  .aux { justify-self: end; display: none; }
+  /* 右下角回到顶部：顶栏滚出视野后才出现 */
+  .totop { position: fixed; z-index: 10; right: max(16px, 4%); bottom: 24px; width: 46px; height: 46px; border-radius: 50%; display: grid; place-items: center; background: var(--ink); color: #fff; box-shadow: 0 10px 24px rgba(0, 0, 0, .22);
+    opacity: 0; visibility: hidden; transform: translateY(12px); transition: opacity .25s, transform .25s, visibility 0s .25s; }
+  .totop.on { opacity: 1; visibility: visible; transform: none; transition: opacity .25s, transform .25s; }
+  .totop:hover { color: var(--lime); }
   .aux a { display: inline-grid; place-items: center; height: 46px; padding: 0 22px; border-radius: 23px; text-decoration: none; }
 
   section, .intro { padding-top: clamp(64px, 10vh, 120px); scroll-margin-top: 8px; }
@@ -104,6 +113,7 @@
   @media (max-width: 760px) {
     .bar { grid-template-columns: 1fr auto; }
     .seg { display: none; }
+    .aux { display: block; }
     .brand { font-size: 18px; } .brand svg { width: 34px; }
     .aux a { height: 40px; padding: 0 16px; font-size: 13px; }
     .chip { height: 40px; }
@@ -111,9 +121,9 @@
 </style>
 </head>
 <body>
-<header class="bar wrap">
+<header class="bar wrap" id="top">
   <a class="brand" href="index.html"><svg width="44" height="30" viewBox="0 0 44 30" aria-hidden="true"><path d="M0 30 13 12l6 7 9-19 16 30z" fill="#161616"/><path d="M28 0l5 10-5-3-3 4z" fill="#D9D9D9"/></svg>往高处走</a>
-  <nav class="seg" aria-label="本页导航"><a href="#sec-route">路线</a><a href="#sec-days">每日</a><a href="#sec-budget">预算</a><a href="#sec-risks">待核实</a></nav>
+  <nav class="seg" aria-label="页面导航"><a class="home" href="index.html"><i aria-hidden="true">←</i>首页</a><a href="#sec-route">路线</a><a href="#sec-days">每日</a><a href="#sec-budget">预算</a><a href="#sec-risks">待核实</a></nav>
   <div class="aux"><a href="index.html">← 首页</a></div>
 </header>
 <main class="wrap">
@@ -260,6 +270,7 @@
   </footer>
 </main>
 
+<a class="totop" href="#top" aria-label="回到顶部"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg></a>
 <script>
   // 预算条目：[项目, 低, 高, 说明, 条件]。条件：nj=去南极洛才有，nj-off=不去才有
   const ITEMS = [
@@ -336,6 +347,10 @@
   }
   for (const id of ['opt-nj']) document.getElementById(id).addEventListener('change', render);
   render();
+
+  // 回到顶部的按钮：顶栏滚出视野才显示
+  const totop = document.querySelector('.totop');
+  new IntersectionObserver(([e]) => totop.classList.toggle('on', !e.isIntersecting)).observe(document.getElementById('top'));
 </script>
 </body>
 </html>
