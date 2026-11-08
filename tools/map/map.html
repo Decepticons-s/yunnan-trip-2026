@@ -4,50 +4,124 @@
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/maplibre-gl@5.16.0/dist/maplibre-gl.css">
 <script src="https://cdn.jsdelivr.net/npm/maplibre-gl@5.16.0/dist/maplibre-gl.js"></script>
 <style>
-  html, body, #map { margin: 0; height: 100%; background: #000; }
+  html, body, #map { margin: 0; height: 100%; background: #D9D9D9; }
   .maplibregl-ctrl-attrib, .maplibregl-ctrl-logo { display: none !important; }
 </style></head>
 <body><div id="map"></div>
 <script>
-  const q = new URLSearchParams(location.search);
-  // 分三遍渲染再由 compose.sh 合成：land 彩色地形，sea 淡灰底，elev 灰度海拔（2000 m 黑 → 5500 m 白，合成时决定哪里浮成"岛"）
-  const mode = q.get('mode') || 'land';
-  // 虎跳峡取高路上的中途客栈（住的地方）；南极洛取一到五号湖（OSM 里叫“南极洛”的点是山腰的村子，不是湖群）
-  const P = {
-    kunming: [102.7097, 25.0453], lijiang: [100.2353, 26.8739], hutiaoxia: [100.1346, 27.2406], xgll: [99.7076, 27.8105], feilaisi: [98.8803, 28.4463],
-    yubeng: [98.792, 28.3966], shenpu: [98.7549, 28.3671], binghu: [98.7472, 28.4080], badi: [99.0051, 27.8724],
-    nanjiluo: [98.8040, 27.9155], chengdu: [104.0657, 30.6595],
-  };
+  const q = new URLSearchParams(location.search), num = (k, d) => +(q.get(k) ?? d);
+  let P;   // 地名表（经度, 纬度），由 render.mjs 从 places.mjs 传进来（go 的第二个参数）
   const DEM = 'https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png';
-  // mode=ref：同一中心、缩放、尺寸下的标准地图（OpenFreeMap，带地名），用来核对标记有没有落在对应的城镇上
+  // Sentinel-2 无云拼图（EOX，CC BY-NC-SA 4.0）：比 Esri 自然，没有预先烤上去的山影，十一月的雪线也对得上
+  const SAT = 'https://tiles.maps.eox.at/wmts/1.0.0/s2cloudless-2023_3857/default/g/{z}/{y}/{x}.jpg';
+  const HAZE = '#D9D9D9';   // 天空和页面底色一样，图的上沿直接融进页面
+  // mode=ref：同一机位、同样地形的标准地图（OpenFreeMap，带地名），用来核对点有没有落在对应的城镇上
   const REF = 'https://tiles.openfreemap.org/styles/liberty';
-  const map = new maplibregl.Map({
-    container: 'map', interactive: false, attributionControl: false, fadeDuration: 0,
-    center: [+(q.get('lon') || 99.8), +(q.get('lat') || 27.42)], zoom: +(q.get('z') || 8.1),
-    style: mode === 'ref' ? REF : {
-      version: 8,
-      sources: { dem: { type: 'raster-dem', encoding: 'terrarium', tileSize: 256, maxzoom: 12, tiles: [DEM] } },
-      layers: {
-        // 像卫星图的配色：谷底黄绿 → 森林深绿 → 林线以上棕 → 雪线以上白
-        land: [
-          { id: 'relief', type: 'color-relief', source: 'dem', paint: { 'color-relief-color': ['interpolate', ['linear'], ['elevation'],
-            1500, '#A4B86A', 2500, '#7FA650', 3200, '#5E8A3A', 4000, '#5F7A3C', 4400, '#8A7E58', 4800, '#AE9F86', 5100, '#E2DED6', 5500, '#FFFFFF'] } },
-          { id: 'hill', type: 'hillshade', source: 'dem', paint: { 'hillshade-illumination-direction': 315, 'hillshade-exaggeration': 0.75,
-            'hillshade-shadow-color': 'rgba(28, 34, 20, .8)', 'hillshade-highlight-color': 'rgba(255, 255, 240, .5)', 'hillshade-accent-color': 'rgba(40, 46, 30, .5)' } },
-        ],
-        sea: [
-          { id: 'bg', type: 'background', paint: { 'background-color': '#D9D9D9' } },
-          { id: 'hill', type: 'hillshade', source: 'dem', paint: { 'hillshade-illumination-direction': 315, 'hillshade-exaggeration': 0.18,
-            'hillshade-shadow-color': 'rgba(0, 0, 0, .35)', 'hillshade-highlight-color': 'rgba(255, 255, 255, .6)', 'hillshade-accent-color': 'rgba(0, 0, 0, 0)' } },
-        ],
-        elev: [
-          { id: 'relief', type: 'color-relief', source: 'dem', paint: { 'color-relief-color': ['interpolate', ['linear'], ['elevation'], 2000, '#000000', 5500, '#FFFFFF'] } },
-        ],
-      }[mode],
-    },
+
+  // 两点间大圆距离（km）、沿线截取、直线加密
+  const R = 6371, rad = Math.PI / 180;
+  const km = (a, b) => 2 * R * Math.asin(Math.sqrt(Math.sin((b[1] - a[1]) * rad / 2) ** 2 + Math.cos(a[1] * rad) * Math.cos(b[1] * rad) * Math.sin((b[0] - a[0]) * rad / 2) ** 2));
+  const cut = (line, len) => {
+    const out = [line[0]]; let d = 0;
+    for (let i = 1; i < line.length; i++) {
+      const s = km(line[i - 1], line[i]);
+      if (d + s >= len) { const t = (len - d) / s; out.push([line[i - 1][0] + (line[i][0] - line[i - 1][0]) * t, line[i - 1][1] + (line[i][1] - line[i - 1][1]) * t]); return out; }
+      d += s; out.push(line[i]);
+    }
+    return out;
+  };
+  // 大圆航线（飞机走的线），每 step km 一个点
+  const gc = (a, b, step = 5) => {
+    const [l1, p1, l2, p2] = [a[0], a[1], b[0], b[1]].map((d) => d * rad), d = km(a, b) / R, n = Math.max(1, Math.ceil(km(a, b) / step));
+    return Array.from({ length: n + 1 }, (_, i) => {
+      const A = Math.sin((1 - i / n) * d) / Math.sin(d), B = Math.sin(i / n * d) / Math.sin(d);
+      const x = A * Math.cos(p1) * Math.cos(l1) + B * Math.cos(p2) * Math.cos(l2), y = A * Math.cos(p1) * Math.sin(l1) + B * Math.cos(p2) * Math.sin(l2), z = A * Math.sin(p1) + B * Math.sin(p2);
+      return [Math.atan2(y, x) / rad, Math.atan2(z, Math.hypot(x, y)) / rad];
+    });
+  };
+  const dens = (line, step = 0.5) => line.flatMap((p, i) => {
+    if (!i) return [p];
+    const a = line[i - 1], n = Math.max(1, Math.ceil(km(a, p) / step));
+    return Array.from({ length: n }, (_, j) => [a[0] + (p[0] - a[0]) * (j + 1) / n, a[1] + (p[1] - a[1]) * (j + 1) / n]);
   });
-  window.ready = new Promise((r) => map.once('idle', r));
-  // 每个地名在图上的位置（百分比），页面里的标记和路线按这个摆
-  window.where = () => Object.fromEntries(Object.entries(P).map(([k, ll]) => { const p = map.project(ll); return [k, [+(p.x / innerWidth * 100).toFixed(2), +(p.y / innerHeight * 100).toFixed(2)]]; }));
+
+  // 每个视图画哪些段：skip 不画；stubs 是图外的去向，只沿路线画一截（[从哪, 往哪, km]），末端放标签；fly 是图里的飞机段（整段大圆航线）。
+  // 全程图把杭州也框进图里：去程、回程两段航线在杭州汇合，杭州只出现一次。badi-xgll 走的是德钦那条路，和来时的路重合，不重复画
+  const VIEW = {
+    nw: { skip: ['kunming-lijiang', 'badi-xgll'], stubs: [['lijiang', 'kunming', num('ks', 45)], ['xgll', 'chengdu', num('cs', 70)]], fly: [] },
+    all: { skip: ['badi-xgll'], stubs: [], fly: [['hangzhou', 'kunming'], ['xgll', 'chengdu'], ['chengdu', 'hangzhou']] },
+  }[q.get('view') || 'nw'];
+  const FLY = new Set(['xgll-chengdu', 'kunming-hangzhou', 'chengdu-hangzhou']);
+  const ends = {};
+  let legs = [];
+  window.go = (route, places) => {
+    P = places;
+    const find = (a, b) => route.features.find((f) => f.properties.a === a && f.properties.b === b);
+    legs = route.features.filter((f) => !VIEW.skip.includes(`${f.properties.a}-${f.properties.b}`)).map((f) => ({ kind: 'line', line: f.geometry.coordinates }));
+    for (const [a, b] of VIEW.fly) legs.push({ kind: 'fly', line: gc(P[a], P[b]) });
+    for (const [a, b, len] of VIEW.stubs) {
+      const leg = find(a, b) || find(b, a);
+      let line = leg ? leg.geometry.coordinates.slice() : gc(P[a], P[b]);
+      if (leg && leg.properties.a !== a) line.reverse();
+      line = cut(line, len);
+      ends[`${a}>${b}`] = line.at(-1); ends[`${a}>${b}~`] = cut(line, Math.max(len - 8, 1)).at(-1);   // ~ 是往回 8 km 的点，页面用它定箭头方向
+      legs.push({ kind: FLY.has(`${a}-${b}`) ? 'flystub' : 'stub', line });
+    }
+    const terrain = { source: 'dem', exaggeration: num('ex', 2.6) };
+    const dem = { type: 'raster-dem', encoding: 'terrarium', tileSize: 256, maxzoom: 12, tiles: [DEM] };
+    const map = window.map = new maplibregl.Map({
+      container: 'map', interactive: false, attributionControl: false, fadeDuration: 0, maxPitch: 85,
+      center: [num('lon', 99.8), num('lat', 27.4)], zoom: num('z', 8.6), pitch: num('pitch', 64), bearing: num('bearing', 20),
+      style: q.get('mode') === 'ref' ? REF : {
+        version: 8,
+        sources: { sat: { type: 'raster', tiles: [SAT], tileSize: 256, maxzoom: 13 }, dem, shade: dem },
+        layers: [
+          { id: 'bg', type: 'background', paint: { 'background-color': HAZE } },
+          // 卫星图偏暗偏艳：提一点暗部、降一点饱和；再叠一层淡山影，光和卫星图本身一样从东南来
+          { id: 'sat', type: 'raster', source: 'sat', paint: { 'raster-saturation': -0.15, 'raster-contrast': 0.08, 'raster-brightness-min': 0.06 } },
+          { id: 'hill', type: 'hillshade', source: 'shade', paint: { 'hillshade-illumination-direction': 135, 'hillshade-illumination-anchor': 'map', 'hillshade-exaggeration': 0.35,
+            'hillshade-shadow-color': 'rgba(20, 24, 16, .55)', 'hillshade-highlight-color': 'rgba(255, 250, 235, .25)', 'hillshade-accent-color': 'rgba(0, 0, 0, 0)' } },
+        ],
+        terrain,
+        sky: { 'sky-color': HAZE, 'horizon-color': HAZE, 'fog-color': HAZE, 'sky-horizon-blend': 0.6, 'horizon-fog-blend': 0.7, 'fog-ground-blend': 0.45, 'atmosphere-blend': 0 },
+        // 全程图比例小，用球面：地平线是弯的，远处的海和沙漠落到地平线后面
+        ...(q.get('globe') ? { projection: { type: 'globe' } } : {}),
+      },
+    });
+    map.setVerticalFieldOfView(num('fov', 50));
+    if (q.get('mode') === 'ref') map.once('style.load', () => { map.addSource('dem', dem); map.setTerrain(terrain); if (q.get('globe')) map.setProjection({ type: 'globe' }); });
+    window.ready = new Promise((r) => map.once('load', () => map.once('idle', r)));
+  };
+  const idle = () => new Promise((res) => { map.once('idle', res); map.triggerRepaint(); });
+  const all = () => ({ ...P, ...ends });
+  // 自动取景：调中心和缩放，让 keys 这些点的外框落在画面的 [x0, x1, y0, y1]（百分比）里。透视下缩放不均匀，所以迭代几次
+  window.fit = async (keys, [x0, x1, y0, y1], rounds = 7) => {
+    const W = innerWidth, H = innerHeight, at = all();
+    for (let r = 0; r < rounds; r++) {
+      const pts = keys.map((k) => map.project(at[k])), xs = pts.map((p) => p.x / W * 100), ys = pts.map((p) => p.y / H * 100);
+      const bx0 = Math.min(...xs), bx1 = Math.max(...xs), by0 = Math.min(...ys), by1 = Math.max(...ys);
+      const s = Math.min((x1 - x0) / (bx1 - bx0), (y1 - y0) / (by1 - by0));
+      const c = map.unproject([W / 2 + ((bx0 + bx1) - (x0 + x1)) / 200 * W, H / 2 + ((by0 + by1) - (y0 + y1)) / 200 * H]);
+      map.jumpTo({ center: c, zoom: map.getZoom() + Math.log2(s) * 0.85 });
+      await idle();
+    }
+    const c = map.getCenter();
+    return { lon: +c.lng.toFixed(4), lat: +c.lat.toFixed(4), z: +map.getZoom().toFixed(3) };
+  };
+  // 各点在图上的位置（百分比，算上了地形高度）
+  window.where = () => Object.fromEntries(Object.entries(all()).map(([k, ll]) => { const p = map.project(ll); return [k, [+(p.x / innerWidth * 100).toFixed(2), +(p.y / innerHeight * 100).toFixed(2)]]; }));
+  // 路线投到图上的像素坐标，每段一条 SVG path：先按 0.5 km 加密再投影，最后按 tol 像素抽稀（Douglas–Peucker）
+  const thin = (pts, tol) => {
+    if (pts.length < 3) return pts;
+    const a = pts[0], b = pts.at(-1), dx = b[0] - a[0], dy = b[1] - a[1], L = Math.hypot(dx, dy) || 1;
+    let far = 0, at = 0;
+    for (let i = 1; i < pts.length - 1; i++) { const d = Math.abs(dy * pts[i][0] - dx * pts[i][1] + b[0] * a[1] - b[1] * a[0]) / L; if (d > far) { far = d; at = i; } }
+    return far > tol ? [...thin(pts.slice(0, at + 1), tol).slice(0, -1), ...thin(pts.slice(at), tol)] : [a, b];
+  };
+  window.paths = (tol = 1) => {
+    const out = { line: [], fly: [], stub: [], flystub: [] };
+    for (const { kind, line } of legs) out[kind].push('M' + thin(dens(line).map((ll) => { const p = map.project(ll); return [p.x, p.y]; }), tol).map((p) => p.map(Math.round).join(' ')).join('L'));
+    return out;
+  };
 </script>
 </body></html>

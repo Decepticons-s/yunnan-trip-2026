@@ -175,5 +175,12 @@
    3264,
    2448
   ]
+ },
+ {
+  "file": "assets/hero-nw.webp, assets/hero-nw-m.webp, assets/hero-all.webp, assets/hero-all-m.webp",
+  "title": "首屏底图，卫星图铺在三维地形上渲染",
+  "artist": "本页自制",
+  "license": "卫星图 Sentinel-2 cloudless 2023（https://s2maps.eu），EOX IT Services GmbH，含经过处理的 Copernicus Sentinel 数据（2023），CC BY-NC-SA 4.0；地形 Mapzen Terrain Tiles (AWS)",
+  "license_url": "https://creativecommons.org/licenses/by-nc-sa/4.0/"
  }
 ]
