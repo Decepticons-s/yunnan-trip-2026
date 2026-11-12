@@ -267,6 +267,14 @@
   .rows .range { position: absolute; top: -4px; height: 10px; border-radius: 5px; background: var(--ink); }
   .rows .val { text-align: right; }
 
+  .actual-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr); gap: clamp(32px, 6vw, 96px); padding: clamp(24px, 3vw, 40px); margin-bottom: 12px; }
+  .actual-note { max-width: 28em; margin: 20px 0 0; color: #555; font-size: 14px; }
+  .expenses { list-style: none; margin: 0; padding: 0; columns: 2; column-gap: 32px; }
+  .expenses li { display: flex; justify-content: space-between; gap: 16px; break-inside: avoid; padding: 9px 0; border-bottom: 1px solid rgba(0, 0, 0, .08); }
+  .expenses .val { white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .history-title { margin: 38px 0 12px; font-size: 20px; font-weight: 400; }
+  .history-total { font-size: clamp(1.8rem, 3vw, 3rem); }
+
   /* 清单 */
   .todo { list-style: none; margin: 0; padding: 8px clamp(24px, 3vw, 40px); }
   .todo li + li { border-top: 1px solid rgba(0, 0, 0, .08); }
@@ -289,7 +297,8 @@
     .stop { grid-template-columns: minmax(0, 1fr); min-height: 0; }
     .stop:nth-child(even) .media { order: 0; }
     .media { aspect-ratio: 4 / 3; }
-    .ledger-grid, .foot-grid { grid-template-columns: minmax(0, 1fr); }
+    .actual-grid, .ledger-grid, .foot-grid { grid-template-columns: minmax(0, 1fr); }
+    .expenses { columns: 1; }
     .rows li { grid-template-columns: 4.4em minmax(0, 1fr) 7.6em; gap: 12px; }
   }
   @media (prefers-reduced-motion: reduce) {
@@ -319,7 +328,7 @@
     <span class="chip">天数<b>15</b></span>
     <span class="chip">最高<b>3,900 m</b></span>
     <span class="chip">徒步<b>4 天</b></span>
-    <span class="chip">预算<b>4,279 – 6,216 元</b></span>
+    <span class="chip">历史预算<b>4,279 – 6,216 元</b></span>
   </div>
 
   <span class="map-credit">卫星图：Sentinel-2 cloudless 2023 © EOX，地形：Mapzen，道路 © OpenStreetMap</span>
@@ -340,8 +349,8 @@
       <a class="notch" id="d-more" href="#yubeng" aria-label="看这一站的详细安排">↓</a>
       <div class="d-type"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="14" cy="4" r="2"/><path d="m8 21 3-6 3 2v4M6 12l3-4h4l3 4 3 1M11 15l1-5"/></svg><span id="d-type"></span></div>
       <dl>
-        <dt><span class="bars" aria-hidden="true"><i></i><i class="lo"></i></span><span>日期</span></dt><dd id="d-date"></dd>
-        <dt><span class="bars" aria-hidden="true"><i></i><i></i><i></i><i class="lo"></i></span><span>花费</span></dt><dd id="d-cost"></dd>
+        <dt><span class="bars" aria-hidden="true"><i></i><i class="lo"></i></span><span>计划日期</span></dt><dd id="d-date"></dd>
+        <dt><span class="bars" aria-hidden="true"><i></i><i></i><i></i><i class="lo"></i></span><span>历史估算</span></dt><dd id="d-cost"></dd>
       </dl>
     </div>
   </aside>
@@ -374,7 +383,7 @@
 <section class="sec wrap" id="stops" aria-labelledby="stops-title">
   <span class="eyebrow">昆明 → 丽江 → 虎跳峡 → 香格里拉 → 飞来寺 → 雨崩 → 回家</span>
   <h2 class="sec-title" id="stops-title">七站</h2>
-  <p class="sec-lead">每一站怎么去、住哪、大概花多少。价格是攻略和平台上的参考价。</p>
+  <p class="sec-lead">每一站怎么去、住哪、大概花多少。站点日期为原计划，金额是历史估算，不代表实付；已记录的消费见下方账本。</p>
   <div class="stops">
 
   <article class="stop panel" id="kunming" data-own="photos/kunming.jpg" data-alt="1890" data-lv="easy" data-day="第 2 天" data-type="吃一天">
@@ -404,10 +413,9 @@
     <div class="text">
       <div class="head"><div><span class="coord">26°52′N 100°14′E</span><h3>丽江</h3></div><span class="when">11.09</span></div>
       <div class="nums"></div>
-      <p class="story">早上从昆明坐动车，三个多小时到。这天不赶路，在古城里买齐补给，早点睡，让身体先习惯两千多米。</p>
+      <p class="story">昆明到丽江实际坐了大巴，51 元（日期未记录）。原计划在古城里买齐补给，早点睡，让身体先习惯两千多米。</p>
       <dl class="facts">
-        <dt>动车</dt><dd>昆明到丽江二等座 170–210 元，三个半到四个半小时</dd>
-        <dt>车</dt><dd>火车站到古城，公交或打车 10–30 元</dd>
+        <dt>大巴</dt><dd>昆明到丽江，实付 51 元</dd>
         <dt>住</dt><dd>古城青旅床位 40–100 元</dd>
         <dt>吃</dt><dd>40–70 元</dd>
       </dl>
@@ -514,10 +522,19 @@
 <section class="sec wrap" id="ledger" aria-labelledby="ledger-title">
   <span class="eyebrow">一个人，十五天</span>
   <h2 class="sec-title" id="ledger-title">账本</h2>
-  <p class="sec-lead">按攻略和平台参考价估的区间，一站一站算，昆明按到了以后的实际价。成都住朋友家，不算在内。按类别看：交通 2,509–3,121，住宿 639–1,200，吃饭 740–1,220，门票 91–175，杂费 300–500。</p>
+  <p class="sec-lead">旅途还在进行。下面是本次提供的部分实付，未记录的费用仍未知，不代表全程总支出。</p>
+  <div class="panel actual-grid">
+    <div>
+      <div class="total"><span id="actual-total">—</span><small>元 · 本次提供的 15 笔实付</small></div>
+      <p class="actual-note">原先已订的杭州 → 昆明机票 520 元另列，未包含在这 15 笔中。消费的日期、地点或用途未提供时不作推测。</p>
+    </div>
+    <ul class="expenses" id="expenses" aria-label="本次提供的实付明细"></ul>
+  </div>
+  <h3 class="history-title">原计划预算 · 历史估算</h3>
+  <p class="sec-lead">原先按攻略和平台参考价估算，保留作计划参考，其中含已发生项目的旧预算和已订机票。它不是更新后的预测，不能与上面的实付相加；未来费用仍待记录。成都的吃住及市内交通未计入原预算。</p>
   <div class="panel ledger-grid">
-    <div class="total">4,279 – 6,216<small>元，一个人，十五天</small></div>
-    <ul class="rows" id="rows"></ul>
+    <div class="total history-total">4,279 – 6,216<small>元 · 原计划估算，非实付</small></div>
+    <ul class="rows" id="rows" aria-label="各站历史预算估算"></ul>
   </div>
 </section>
 
@@ -527,7 +544,6 @@
   <h2 class="sec-title" id="todo-title">出发前</h2>
   <ul class="panel todo" id="todo-list">
     <li><label><input type="checkbox" value="km-bed"><span>订昆明的青旅两晚，入住日选 11 月 7 日，半夜才到</span><span class="due">11.07</span></label></li>
-    <li><label><input type="checkbox" value="km-train"><span>买昆明到丽江的动车票</span><span class="due">11.09</span></label></li>
     <li><label><input type="checkbox" value="fly-ctu"><span>订迪庆飞成都的机票</span><span class="due">11.19</span></label></li>
     <li><label><input type="checkbox" value="fly-hgh"><span>订成都飞杭州的机票</span><span class="due">11.21</span></label></li>
     <li><label><input type="checkbox" value="yb-bed"><span>订雨崩床位，问清西当接驳车现在怎么坐</span><span class="due">出发前</span></label></li>
@@ -561,7 +577,7 @@
       <h4>地图和数据</h4>
       <ul>
         <li>首屏地图：卫星图 <a href="https://s2maps.eu">Sentinel-2 cloudless 2023</a>，EOX IT Services GmbH，含经过处理的 Copernicus Sentinel 数据（2023），<a href="https://creativecommons.org/licenses/by-nc-sa/4.0/">CC BY-NC-SA 4.0</a>；地形 Mapzen Terrain Tiles（AWS）；路线按 © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> 贡献者的道路和步道数据（OSRM 路由）画</li>
-        <li>首屏地图上的路线是按道路和步道算出来的大致走法，不是自己走的轨迹；地形高度放大了两倍多。海拔线按每天的落脚点画。神瀑的海拔按地形数据估。海拔和价格都是约数（昆明一站是实际价），2026 年 11 月 4 日整理，11 月 8 日更新</li>
+        <li>首屏地图上的路线是按道路和步道算出来的大致走法，不是自己走的轨迹；地形高度放大了两倍多。海拔线按每天的落脚点画。神瀑的海拔按地形数据估。海拔和历史预算价格都是约数；原计划于 2026 年 11 月 4 日整理，11 月 8 日更新。实际消费另见账本</li>
         <li>版式参考 Dribbble 上的 TheTrail 徒步仪表盘设计；首屏的航拍路线和立牌参考了网上一张西湖徒步线的示意图</li>
       </ul>
       <h4>参考</h4>
@@ -581,7 +597,16 @@
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const LV = { easy: '轻松', mid: '中等', hard: '累' };
 
-  // ---------- 账本数据：[站, 低, 高]，前七项和下面的 .stop 一一对应 ----------
+  // 本次提供的实付：金额以分存储，不推断地点、日期或用途。
+  const ACTUAL = [
+    ['机场到市里大巴', 2500], ['菜包鱼', 6800], ['青旅', 2200], ['青旅', 2800],
+    ['团购', 1780], ['柠气', 1300], ['BA 烘焙', 1800], ['马爱萍记小吃店', 3600],
+    ['打车', 1300], ['云阿蛮', 3540], ['零食很嗨', 3742], ['打车', 2231],
+    ['昆明到丽江大巴', 5100], ['零食很忙', 1380], ['零食很忙', 1589],
+  ];
+  const yuan = (cents) => (cents / 100).toFixed(2);
+
+  // ---------- 历史预算：[站, 低, 高]，前七项和下面的 .stop 一一对应 ----------
   const COST = [['昆明', 675, 805], ['丽江', 260, 410], ['虎跳峡', 276, 475], ['香格里拉', 83, 150], ['飞来寺', 155, 310], ['雨崩', 1059, 1596], ['回家', 1471, 1970], ['杂费', 300, 500]];
   const MAX = 2000;
 
@@ -589,7 +614,7 @@
   const STOPS = [...document.querySelectorAll('.stop')].map((el, i) => {
     const d = el.dataset, name = el.querySelector('h3').textContent, cost = `${fmt(COST[i][1])} – ${fmt(COST[i][2])}`;
     console.assert(COST[i][0] === name, `COST 第 ${i} 项应该是 ${name}`);
-    el.querySelector('.nums').innerHTML = `<span class="big">${fmt(+d.alt)}<small>m</small></span><span class="tag"><i class="dot ${d.lv}"></i>${LV[d.lv]}</span><span class="meta"><i class="dot"></i>${cost} 元，这一站</span>`;
+    el.querySelector('.nums').innerHTML = `<span class="big">${fmt(+d.alt)}<small>m</small></span><span class="tag"><i class="dot ${d.lv}"></i>${LV[d.lv]}</span><span class="meta"><i class="dot"></i>${cost} 元，历史估算</span>`;
     const pic = el.querySelector('.inset img') || el.querySelector('.media img');
     return { el, k: el.id, name, place: d.place || name, placeAlt: +(d.placeAlt || d.alt), cost, alt: +d.alt, lv: d.lv, day: d.day, type: d.type,
       coord: el.querySelector('.coord').textContent, date: el.querySelector('.when').textContent,
@@ -719,7 +744,7 @@
   $('cards').innerHTML = STOPS.map(({ name, coord, alt, lv, cost, date, img }, i) => `<li class="card" data-i="${i}" tabindex="0" role="button" aria-label="${name}">
       <small>${coord}</small><h3>${name}</h3><span class="when">${date}</span>
       <div class="alt">${fmt(alt)}<small>m</small></div>
-      <span class="tag"><i class="dot ${lv}"></i>${LV[lv]}</span><span class="meta"><i class="dot"></i>${cost} 元</span>
+      <span class="tag"><i class="dot ${lv}"></i>${LV[lv]}</span><span class="meta"><i class="dot"></i>原估 ${cost} 元</span>
       <img src="${img}" alt="" loading="lazy"></li>`).join('');
 
   let cur = 0;
@@ -796,6 +821,9 @@
   document.querySelectorAll('video.bg').forEach((v) => vio.observe(v));
 
   // ---------- 账本 ----------
+  $('actual-total').textContent = yuan(ACTUAL.reduce((sum, [, cents]) => sum + cents, 0));
+  $('expenses').innerHTML = ACTUAL.map(([name, cents]) =>
+    `<li><span>${name}</span><span class="val">${yuan(cents)} 元</span></li>`).join('');
   $('rows').innerHTML = COST.map(([n, lo, hi]) =>
     `<li><span class="name">${n}</span><span class="track" aria-hidden="true"><span class="range" style="left:${lo / MAX * 100}%;width:${(hi - lo) / MAX * 100}%"></span></span><span class="val">${fmt(lo)} – ${fmt(hi)}</span></li>`).join('');
 
