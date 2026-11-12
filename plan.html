@@ -71,6 +71,7 @@
 
   /* 表格 */
   .scroll { overflow-x: auto; }
+  .scroll-hint { display: none; margin: 0 0 8px; color: var(--mute); font-size: 13px; }
   table { width: 100%; border-collapse: collapse; font-size: 14px; }
   th { padding: 16px; border-bottom: 1px solid rgba(0, 0, 0, .1); text-align: left; font-weight: 400; font-size: 12px; color: var(--mute); }
   td { padding: 12px 16px; border-bottom: 1px solid rgba(0, 0, 0, .06); vertical-align: top; }
@@ -111,6 +112,7 @@
     .brand { font-size: 18px; } .brand svg { width: 34px; }
     .aux a { height: 40px; padding: 0 16px; font-size: 13px; }
     .chip { height: 40px; }
+    .scroll-hint { display: block; }
   }
 </style>
 </head>
@@ -124,10 +126,10 @@
 
   <!-- 概览 -->
   <div class="intro">
-    <span class="eyebrow">更新于 2026-11-08 · 昆明按实际价，其余来自攻略和平台参考价，不是实时报价</span>
+    <span class="eyebrow">行程与历史预算 · 实际消费另见首页账本</span>
     <h1>云南徒步 + 成都</h1>
-    <p class="lead">一个人走。11/7 晚上 20:50 杭州飞昆明，11/8 凌晨 00:30 落地，在昆明待一天；11/9 坐动车到丽江，11/21 回杭州。成都住朋友家，不算预算。云南 11/8–11/19，共 12 天。</p>
-    <div class="chips"><span class="chip">整趟预算<b class="num">4,279–6,216 元</b></span><span class="chip">目标<b class="num">6,000 元</b></span></div>
+    <p class="lead">一个人走。原计划 11/7 晚上 20:50 杭州飞昆明，11/8 凌晨 00:30 落地，在昆明待一天，之后前往丽江，11/21 回杭州。昆明到丽江实际乘大巴，实付 51 元，乘车日期未记录。云南原计划 11/8–11/19，共 12 天。</p>
+    <div class="chips"><span class="chip">历史预算<b class="num">4,279–6,216 元</b></span><span class="chip">目标<b class="num">6,000 元</b></span></div>
   </div>
 
   <!-- 路线 -->
@@ -142,7 +144,7 @@
         <defs><marker id="out" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 10 5 0 10z" fill="#8A8A8A"/></marker></defs>
         <!-- 段 -->
         <line id="seg-hgh-kmg" class="flight" x1="420" y1="330" x2="628" y2="258" marker-end="url(#out)"><title>杭州 → 昆明 飞机</title></line>
-        <line id="seg-kmg-ljg" class="road" x1="420" y1="330" x2="230" y2="228"><title>昆明 → 丽江 动车</title></line>
+        <line id="seg-kmg-ljg" class="road" x1="420" y1="330" x2="230" y2="228"><title>昆明 → 丽江 大巴（实付 51 元）</title></line>
         <line id="seg-ljg-htx" class="road" x1="230" y1="228" x2="215" y2="190"><title>丽江 → 桥头 班车</title></line>
         <path id="seg-htx-hike" class="hike" d="M215 190 q-25 -10 -20 -30"><title>虎跳峡高路徒步</title></path>
         <line id="seg-htx-xgll" class="road" x1="195" y1="160" x2="185" y2="140"><title>中峡 → 香格里拉</title></line>
@@ -175,13 +177,15 @@
   <section id="sec-days">
     <span class="eyebrow">11/7 – 11/21，15 天</span>
     <h2>每日行程</h2>
-    <div class="panel scroll">
+    <p class="lead">以下为原计划与参考价，日期和费用不代表实际记录；已订机票及已记录的实付见<a href="index.html#ledger">首页账本</a>。</p>
+    <p class="scroll-hint">表格可左右滑动</p>
+    <div class="panel scroll" tabindex="0" role="region" aria-label="每日行程表，可左右滚动">
       <table class="days">
-        <thead><tr><th>日期</th><th>类型</th><th>行程</th><th>住宿（床位参考）</th><th>当天主要花费（元）</th></tr></thead>
+        <thead><tr><th>日期</th><th>类型</th><th>行程</th><th>住宿（床位参考）</th><th>原计划参考花费（元）</th></tr></thead>
         <tbody>
-                    <tr id="d1107"><td>11/7 六</td><td><span class="tag"><i class="dot blue"></i>转场</span></td><td>晚上 20:50 杭州飞昆明，11/8 00:30 落地，坐机场大巴或滴滴进城</td><td>南屏街青旅 20–30</td><td>机票 520（已订），大巴 25 或滴滴 15</td></tr>
+                    <tr id="d1107"><td>11/7 六</td><td><span class="tag"><i class="dot blue"></i>转场</span></td><td>晚上 20:50 杭州飞昆明，11/8 00:30 落地；原计划乘车进城</td><td>南屏街青旅 20–30</td><td>机票 520（已订）；原估大巴 25 或滴滴 15</td></tr>
           <tr id="d1108"><td>11/8 日</td><td><span class="tag"><i class="dot"></i>停留</span></td><td>在昆明吃一天。红嘴鸥 11 月开始飞回来，翠湖、滇池边能看到</td><td>南屏街青旅 20–30</td><td>吃 100–200</td></tr>
-          <tr id="d1109"><td>11/9 一</td><td><span class="tag"><i class="dot blue"></i>转场</span></td><td>昆明坐动车到丽江，3.5–4.5 小时。下午逛古城、补给</td><td>丽江 40–100</td><td>动车二等座 170–210，到古城 10–30</td></tr>
+          <tr id="d1109"><td>11/9 一</td><td><span class="tag"><i class="dot blue"></i>转场</span></td><td>原计划前往丽江，逛古城、补给；实际交通见上方说明</td><td>丽江 40–100</td><td>原估动车二等座 170–210，到古城 10–30</td></tr>
           <tr id="d1110"><td>11/10 二</td><td><span class="tag"><i class="dot lime"></i>徒步</span></td><td>丽江 → 桥头 → 虎跳峡高路（28道拐）。也可以从丽江直接坐车到茶马客栈开走，跳过 28 道拐，车费待问</td><td>茶马或中途客栈 60–120</td><td>班车 30–50，拼车 20，门票 45（小程序 36）</td></tr>
           <tr id="d1111"><td>11/11 三</td><td><span class="tag"><i class="dot lime"></i>徒步</span></td><td>高路 → 中峡 → 香格里拉</td><td>香格里拉 43–80</td><td>车 50–120</td></tr>
           <tr id="d1112"><td>11/12 四</td><td><span class="tag"><i class="dot blue"></i>转场</span></td><td>香格里拉 → 德钦 → 飞来寺</td><td>飞来寺 50–80</td><td>车约 65–100</td></tr>
@@ -202,10 +206,11 @@
   <!-- 预算 -->
   <section id="sec-budget">
     <span class="eyebrow">一个人，不含成都的吃住</span>
-    <h2>预算明细</h2>
-    <p class="lead">成都住朋友家，成都的吃住和市内交通都不算。</p>
-    <div><div class="total"><small>旅行总花费（元）</small><b class="num" id="out-total">—</b></div></div>
-    <div class="panel scroll">
+    <h2>历史预算明细</h2>
+    <p class="lead">这是原计划的历史估算，含已订机票及与已发生消费重叠的项目，不是更新后的预测或实付，不能与实付相加。后续预算保留作参考，实际费用仍待记录；原预算不含成都吃住和市内交通。本次提供的 15 笔实付共 416.62 元，不含已订的杭州 → 昆明机票 520 元，明细见<a href="index.html#ledger">首页账本</a>。</p>
+    <div><div class="total"><small>原计划估算（元，非实付）</small><b class="num" id="out-total">—</b></div></div>
+    <p class="scroll-hint">表格可左右滑动</p>
+    <div class="panel scroll" tabindex="0" role="region" aria-label="历史预算表，可左右滚动">
       <table class="budget">
         <thead><tr><th>项目</th><th class="r">低</th><th class="r">高</th><th>说明</th></tr></thead>
         <tbody id="budget-body"></tbody>
@@ -223,8 +228,8 @@
         <p>虎嗅说新公路 9/22 通车，必须坐接驳车（单程 117／167／198）。另有一篇攻略说西当的路没修好，只能走尼农。以虎嗅为准，出发前问一下客栈。</p>
       </div>
       <div id="r-km" class="panel risk">
-        <h3>昆明到丽江的动车 <span class="tag"><i class="dot amber"></i>估算</span></h3>
-        <p>二等座 170–210 元来自携程的往期车次，买票时以 12306 为准。凌晨到昆明的交通已经实测：机场大巴照常开，T1 的 7 号口出来右转，25 元进城；机场滴滴新客 15 元。</p>
+        <h3>昆明到丽江的交通 <span class="tag"><i class="dot blue"></i>已记录</span></h3>
+        <p>实际乘大巴，实付 51 元，乘车日期未记录。原预算中动车二等座 170–210 元仅作历史参考，不是实际花费。</p>
       </div>
       <div id="r-air" class="panel risk">
         <h3>机票价 <span class="tag"><i class="dot"></i>参考价</span></h3>
@@ -254,8 +259,8 @@
   const ITEMS = [
     ['交通', [
       ['杭州 → 昆明 机票', 520, 520, '11/7 20:50 起飞，已订'],
-      ['长水机场 → 昆明市区', 15, 25, '实际价：机场大巴 25，或机场滴滴新客 15'],
-      ['昆明 → 丽江 动车', 170, 210, '二等座'],
+      ['长水机场 → 昆明市区', 15, 25, '原参考价：机场大巴 25，或机场滴滴新客 15'],
+      ['昆明 → 丽江 动车', 170, 210, '原估二等座；实际乘大巴 51 元'],
       ['丽江站 → 古城', 10, 30, '公交或打车'],
       ['丽江 → 桥头', 30, 50, ''],
       ['桥头 → 高路起点', 20, 20, '拼车'],
@@ -275,7 +280,7 @@
       ['飞来寺观景台', 0, 60, '旧价，可能不用'],
     ]],
     ['住宿', [
-      ['昆明 2 晚', 40, 60, '实际价：南屏街青旅，一晚 20–30'],
+      ['昆明 2 晚', 40, 60, '原参考价：南屏街青旅，一晚 20–30'],
       ['丽江 1 晚', 40, 100, ''],
       ['虎跳峡高路 1 晚', 60, 120, ''],
       ['香格里拉 1 晚', 43, 80, ''],
@@ -301,7 +306,7 @@
     html += `<tr class="cat"><td>${cat}</td><td class="r num">${fmt(clo)}</td><td class="r num">${fmt(chi)}</td><td></td></tr>`;
     for (const r of rows) html += `<tr><td class="sub">${r[0]}</td><td class="r num">${fmt(r[1])}</td><td class="r num">${fmt(r[2])}</td><td class="note">${r[3]}</td></tr>`;
   }
-  html += `<tr class="sum"><td>合计</td><td class="r num">${fmt(lo)}</td><td class="r num">${fmt(hi)}</td><td></td></tr>`;
+  html += `<tr class="sum"><td>历史预算合计</td><td class="r num">${fmt(lo)}</td><td class="r num">${fmt(hi)}</td><td></td></tr>`;
   document.getElementById('budget-body').innerHTML = html;
   document.getElementById('out-total').textContent = `${fmt(lo)}–${fmt(hi)}`;
 
