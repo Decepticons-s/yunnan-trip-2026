@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>往高处走｜2026 滇西北徒步</title>
-<meta name="description" content="2026 年 11 月，一个人从杭州出发，经昆明，走虎跳峡和雨崩，最高到海拔 3900 米的冰湖。">
+<meta name="description" content="2026 年 11 月，从杭州飞昆明，走虎跳峡和梅里东坡，11 月 18 日到成都。">
 <style>
   /* Outfit 只含拉丁字符，自己托管（assets/fonts，SIL OFL）；中文用系统字体。不从 CDN 拉字体：国内连 jsDelivr 常常卡住，样式表一卡整页都不显示 */
   @font-face { font-family: 'Outfit'; font-weight: 200; font-display: swap; src: url(assets/fonts/outfit-latin-200-normal.woff2) format('woff2'); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
@@ -15,7 +15,6 @@
     --ink: #161616;
     --mute: #7A7A7A;
     --glass: rgba(232, 232, 232, .62);
-    --pill: rgba(0, 0, 0, .07);
     --blue: #0A33F0;
     --lime: #D4FF3A;
     --red: #F0443A;
@@ -50,6 +49,7 @@
   .route .shade { stroke: rgba(70, 0, 35, .3); stroke-width: calc(15 * var(--s)); }
   .route .line { stroke: var(--pink); stroke-width: calc(7 * var(--s)); }
   .route .fly { stroke: var(--pink); stroke-width: calc(6 * var(--s)); stroke-dasharray: 0 calc(15 * var(--s)); }
+  .route .transfer { stroke: var(--pink); stroke-width: calc(6 * var(--s)); stroke-dasharray: calc(12 * var(--s)) calc(10 * var(--s)); }
   /* 进页面（和切换视图）时，路线按行程顺序一段段画出来：每段的时长 --t、延迟 --d 由脚本按长度分；去向和飞机段最后淡入 */
   .route .draw { stroke-dasharray: 1 1; stroke-dashoffset: 1; }
   .route .late { opacity: 0; }
@@ -91,7 +91,7 @@
   .seg { display: flex; gap: 4px; padding: 6px; border-radius: 40px; background: rgba(120, 120, 120, .42); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); box-shadow: 0 10px 30px rgba(0, 0, 0, .08); }
   .seg a { display: flex; align-items: center; gap: 10px; padding: 9px 24px; border-radius: 30px; font-size: 16px; color: #fff; }
   .seg a.on { background: var(--ink); }
-  .seg a i, .chip i { width: 26px; height: 26px; margin-right: -12px; border-radius: 50%; background: rgba(0, 0, 0, .1); display: grid; place-items: center; font-style: normal; font-size: 11px; }
+  .seg a i { width: 26px; height: 26px; margin-right: -12px; border-radius: 50%; background: rgba(0, 0, 0, .1); display: grid; place-items: center; font-style: normal; font-size: 11px; }
   .aux { justify-self: end; display: flex; gap: 8px; }
   .aux > * { height: 46px; display: grid; place-items: center; border-radius: 23px; background: rgba(120, 120, 120, .42); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); color: #fff; }
   .aux .count { padding: 0 22px; }
@@ -101,7 +101,6 @@
   .chips { position: absolute; z-index: 3; top: 110px; left: 50%; transform: translateX(-50%); display: flex; gap: 6px; white-space: nowrap; }
   .chip { display: flex; align-items: center; gap: 10px; height: 46px; padding: 0 22px 0 20px; border-radius: 23px; background: rgba(120, 120, 120, .42); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); color: #fff; font-size: 14px; }
   .chip b { font-weight: 500; color: var(--ink); }
-  .chip.dark { width: 46px; padding: 0; justify-content: center; background: var(--ink); }
 
   /* 右边的站点详情卡 */
   .detail { position: absolute; z-index: 3; right: 4%; top: max(180px, 20svh); width: min(340px, 26vw); filter: drop-shadow(0 24px 40px rgba(0, 0, 0, .18)); }
@@ -148,11 +147,10 @@
   .card.on { outline: 2px solid var(--ink); outline-offset: -2px; }
   .card > small { display: block; padding: 20px 22px 0; font-size: 11px; color: var(--mute); }
   .card h3 { margin: 0; padding: 0 22px; font-size: 21px; font-weight: 400; }
-  .card .when { position: absolute; right: 18px; top: 18px; height: 32px; padding: 0 12px; border-radius: 16px; background: rgba(0, 0, 0, .06); color: var(--mute); font-size: 13px; line-height: 32px; }
+  .card .when { position: absolute; right: 18px; top: 18px; }
   .card .alt { top: 78px; font-size: 38px; color: #3a3a3a; }
   .card .alt::after { top: 46px; height: 80px; background: rgba(0, 0, 0, .3); }
   .card .tag { top: 118px; left: 22px; background: rgba(0, 0, 0, .06); color: var(--mute); font-size: 12px; height: 28px; }
-  .card .meta { top: 121px; right: 22px; color: var(--mute); font-size: 13px; }
   .card > img { position: absolute; left: 0; right: 0; bottom: 0; width: 100%; height: 36%; object-fit: cover; -webkit-mask-image: linear-gradient(180deg, transparent, #000 60%); mask-image: linear-gradient(180deg, transparent, #000 60%); }
 
   .map-credit { position: absolute; z-index: 1; left: 4%; bottom: calc(var(--C) + 12px); font-size: 10px; color: rgba(255, 255, 255, .8); text-shadow: 0 1px 2px rgba(0, 0, 0, .7); }
@@ -168,7 +166,7 @@
     .seg { display: none; }
     .aux > * { height: 40px; } .aux .count { padding: 0 16px; font-size: 13px; } .aux .round { width: 40px; }
     .chips { top: 74px; left: 0; right: 0; transform: none; padding: 0 16px; overflow-x: auto; scrollbar-width: none; }
-    .chip { height: 40px; flex: none; } .chip.dark { width: 40px; }
+    .chip { height: 40px; padding-inline: 12px; flex: none; }
     .legend, .tabs { display: none; }
     .map-credit { left: auto; right: 16px; bottom: 50px; max-width: calc(100vw - 210px); text-align: right; line-height: 1.4; }
     .views { left: 16px; bottom: 50px; }
@@ -211,7 +209,6 @@
   .intro { padding-top: clamp(96px, 16vh, 180px); }
   .intro .big { margin: 0; font-size: clamp(1.4rem, 2.8vw, 2.3rem); line-height: 1.75; letter-spacing: .04em; }
   .intro .line { display: block; }
-  .intro .note { margin: 36px 0 0; max-width: 34em; color: var(--mute); }
 
   /* 海拔线：进入视野时从左往右画出来 */
   .profile { padding: 28px 28px 12px; }
@@ -237,7 +234,6 @@
   .media { position: relative; overflow: hidden; background: #BDBDBD; }
   .media > img, .media > video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
   .media .credit { position: absolute; right: 12px; bottom: 10px; left: 12px; text-align: right; font-size: 11px; color: rgba(255, 255, 255, .9); text-shadow: 0 1px 4px rgba(0, 0, 0, .7); }
-  .credit a, .fig-credit a { text-decoration: none; }
   .text { display: flex; flex-direction: column; padding: clamp(24px, 3vw, 40px); }
   .head { display: flex; justify-content: space-between; align-items: start; gap: 16px; }
   .coord { font-size: 12px; color: var(--mute); }
@@ -245,13 +241,11 @@
   .nums { display: flex; align-items: center; flex-wrap: wrap; gap: 10px 14px; margin: 18px 0 22px; }
   .nums .big { margin-right: 6px; font-weight: 200; font-size: clamp(2.6rem, 4vw, 3.4rem); line-height: 1; }
   .nums .big small { margin-left: 4px; font-size: 14px; color: var(--mute); }
-  .nums .tag, .nums .meta { position: static; color: #555; }
-  .nums .tag { background: rgba(0, 0, 0, .06); }
+  .nums .tag { position: static; color: #555; background: rgba(0, 0, 0, .06); }
   .story { margin: 0 0 20px; font-size: 16px; color: #2A2A2A; }
   .facts { margin: 0; display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 6px 18px; padding-top: 16px; border-top: 1px solid rgba(0, 0, 0, .1); font-size: 14px; color: #3A3A3A; }
   .facts dt { color: var(--mute); }
   .facts dd { margin: 0; }
-  .aside { display: flex; align-items: baseline; gap: 10px; margin: 0 0 20px; color: #555; }
   .inset { display: flex; align-items: center; gap: 14px; margin: auto 0 0; padding-top: 22px; }
   .inset img { flex: none; width: 116px; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 4px; }
   .inset figcaption { font-size: 13px; color: #3A3A3A; }
@@ -262,22 +256,11 @@
   .total { font-weight: 200; font-size: clamp(2.6rem, 5vw, 4.6rem); line-height: 1; white-space: nowrap; }
   .total small { display: block; margin-top: 14px; font-weight: 400; font-size: 14px; color: var(--mute); }
   .rows { list-style: none; margin: 0; padding: 0; }
-  .rows li { display: grid; grid-template-columns: 5em minmax(0, 1fr) 8.6em; gap: 18px; align-items: center; padding: 13px 0; border-bottom: 1px solid rgba(0, 0, 0, .08); }
+  .rows li { display: grid; grid-template-columns: 7em minmax(0, 1fr) 5.5em; gap: 18px; align-items: center; padding: 13px 0; border-bottom: 1px solid rgba(0, 0, 0, .08); }
   .rows .track { position: relative; height: 2px; border-radius: 1px; background: rgba(0, 0, 0, .08); }
   .rows .range { position: absolute; top: -4px; height: 10px; border-radius: 5px; background: var(--ink); }
   .rows .val { text-align: right; }
-
-  /* 清单 */
-  .todo { list-style: none; margin: 0; padding: 8px clamp(24px, 3vw, 40px); }
-  .todo li + li { border-top: 1px solid rgba(0, 0, 0, .08); }
-  .todo label { display: grid; grid-template-columns: 26px minmax(0, 1fr) auto; gap: 16px; align-items: center; padding: 16px 0; cursor: pointer; }
-  .todo input { appearance: none; width: 22px; height: 22px; margin: 0; border: 1.5px solid #9A9A9A; border-radius: 50%; display: grid; place-content: center; cursor: pointer; }
-  .todo input::after { content: ''; width: 10px; height: 10px; border-radius: 50%; background: var(--lime); transform: scale(0); transition: transform .2s; }
-  .todo input:checked { background: var(--ink); border-color: var(--ink); }
-  .todo input:checked::after { transform: scale(1); }
-  .todo input:checked + span { color: var(--mute); text-decoration: line-through; }
-  .todo .due { font-size: 14px; color: var(--mute); }
-  .todo-count { margin: 16px 0 0; color: var(--mute); }
+  .ledger-link { display: inline-block; margin-top: 18px; font-size: 14px; }
 
   footer { margin-top: clamp(80px, 13vh, 150px); padding-block: 56px 80px; border-top: 1px solid rgba(0, 0, 0, .1); color: var(--mute); font-size: 13px; line-height: 1.8; }
   footer h4 { margin: 0 0 8px; font-weight: 500; font-size: 14px; color: var(--ink); }
@@ -309,23 +292,19 @@
 
   <header class="bar">
     <a class="brand" href="#top"><svg width="44" height="30" viewBox="0 0 44 30" aria-hidden="true"><path d="M0 30 13 12l6 7 9-19 16 30z" fill="#161616"/><path d="M28 0l5 10-5-3-3 4z" fill="#D9D9D9"/></svg>往高处走</a>
-    <nav class="seg" aria-label="页面导航"><a class="on" href="#top">路线</a><a href="#ledger">账本<i aria-hidden="true">↓</i></a><a href="#todo">清单<i aria-hidden="true">↓</i></a></nav>
-    <div class="aux"><span class="count" id="countdown">还没出发</span><a class="round" href="plan.html" aria-label="公开版行程"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="3"/><path d="M8 8h8M8 12h8M8 16h5"/></svg></a></div>
+    <nav class="seg" aria-label="页面导航"><a class="on" href="#top">路线</a><a href="#ledger">账本<i aria-hidden="true">↓</i></a><a href="plan.html#sec-days">每日<i aria-hidden="true">↗</i></a></nav>
+    <div class="aux"><span class="count">终点 · 成都</span><a class="round" href="plan.html" aria-label="每日行程和花费"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="3"/><path d="M8 8h8M8 12h8M8 16h5"/></svg></a></div>
   </header>
 
   <div class="chips">
-    <span class="chip dark" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><path d="M3 20 9 9l4 6 3-4 5 9z"/></svg></span>
-    <span class="chip">日期<b>11.07 – 11.21</b></span>
-    <span class="chip">天数<b>15</b></span>
-    <span class="chip">最高<b>3,900 m</b></span>
-    <span class="chip">徒步<b>4 天</b></span>
-    <span class="chip">预算<b>4,279 – 6,216 元</b></span>
+    <span class="chip">12 天<b>11.07 – 11.18</b></span>
+    <span class="chip">已核对花费<b data-trip-total>—</b></span>
   </div>
 
   <span class="map-credit">卫星图：Sentinel-2 cloudless 2023 © EOX，地形：Mapzen，道路 © OpenStreetMap</span>
   <div class="views" role="group" aria-label="地图范围"><button type="button" data-view="nw" aria-pressed="true">滇西北</button><button type="button" data-view="all" aria-pressed="false">全程</button></div>
  </div>
-  <span class="legend" aria-hidden="true"><span><i class="ln"></i>路线</span><span><i class="ln fly"></i>飞机</span></span>
+  <span class="legend" aria-hidden="true"><span><i class="ln"></i>路线示意</span><span><i class="ln fly"></i>飞机</span></span>
 
   <aside class="detail" id="detail" aria-live="polite">
     <div class="d-top">
@@ -337,16 +316,15 @@
       <button class="nav prev" id="prev" aria-label="上一站">‹</button><button class="nav next" id="next" aria-label="下一站">›</button>
     </div>
     <div class="d-blue">
-      <a class="notch" id="d-more" href="#yubeng" aria-label="看这一站的详细安排">↓</a>
+      <a class="notch" id="d-more" href="#feilaisi" aria-label="看这一站的记录">↓</a>
       <div class="d-type"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="14" cy="4" r="2"/><path d="m8 21 3-6 3 2v4M6 12l3-4h4l3 4 3 1M11 15l1-5"/></svg><span id="d-type"></span></div>
       <dl>
         <dt><span class="bars" aria-hidden="true"><i></i><i class="lo"></i></span><span>日期</span></dt><dd id="d-date"></dd>
-        <dt><span class="bars" aria-hidden="true"><i></i><i></i><i></i><i class="lo"></i></span><span>花费</span></dt><dd id="d-cost"></dd>
       </dl>
     </div>
   </aside>
 
-  <nav class="tabs" aria-label="往下看"><a class="on" href="#stops">行程（7）</a><a href="#profile">海拔线</a></nav>
+  <nav class="tabs" aria-label="往下看"><a class="on" href="#stops">行程（6）</a><a href="#profile">海拔线</a></nav>
   <ul class="cards" id="cards"></ul>
 </section>
 
@@ -354,27 +332,26 @@
 <!-- 序 -->
 <section class="intro wrap">
   <p class="big">
-    <span class="line">十一月七号夜里，从海拔十米的杭州起飞。</span>
-    <span class="line">在昆明吃一天，再走金沙江边的峡谷，</span>
-    <span class="line">去梅里雪山脚下住四晚，等一次日照金山。</span>
-    <span class="line">最高的那天，在三千九百米的冰湖边。</span>
+    <span class="line">十一月七号夜里，从杭州飞昆明。</span>
+    <span class="line">过了丽江，在金沙江边走虎跳峡。</span>
+    <span class="line">到明永村后，十五号凌晨四点出发爬梅里东坡。</span>
+    <span class="line">十八号到成都朋友家，这趟路走了十二天。</span>
   </p>
-  <p class="note">这一页现在是出发前的计划。回来以后，把自己拍的照片放进 photos 文件夹，它就变成这趟路的游记。</p>
 </section>
 
 <!-- 海拔线 -->
 <section class="sec wrap" id="profile" aria-labelledby="profile-title">
-  <span class="eyebrow">15 天，每天到的海拔</span>
+  <span class="eyebrow">沿途主要地点</span>
   <h2 class="sec-title" id="profile-title">海拔线</h2>
-  <p class="sec-lead">从海拔十米的杭州出发，到金沙江和澜沧江之间，一路往北、往高。线是按每天的落脚点画的，不是实际轨迹。</p>
-  <div class="panel profile"><svg id="profile-svg" role="img" aria-label="每天的海拔：昆明 1890 米，丽江 2400 米，虎跳峡 2670 米，香格里拉 3300 米，飞来寺 3400 米，雨崩 3100 米，冰湖 3900 米，回香格里拉 3300 米，成都 500 米"></svg></div>
+  <p class="sec-lead">按已知的主要地点画出海拔变化。梅里东坡徒步的最高海拔待补。</p>
+  <div class="panel profile"><svg id="profile-svg" role="img" aria-label="主要地点海拔：杭州 10 米，昆明 1890 米，丽江 2400 米，虎跳峡 2670 米，香格里拉 3300 米，飞来寺 3400 米，再到丽江 2400 米、成都 500 米"></svg></div>
 </section>
 
-<!-- 每一站。data-alt 海拔，data-lv 强度（easy/mid/hard），data-day、data-type 是首屏详情卡上的字；data-place、data-place-alt 是首屏立牌上的地名和海拔（不写就用站名和 data-alt）；花费在脚本的 COST 里，顺序要一致 -->
+<!-- 每一站。data-alt 海拔，data-lv 强度（easy/mid/hard），data-day、data-type 是首屏详情卡上的字；data-place、data-place-alt 是首屏立牌上的地名和海拔（不写就用站名和 data-alt） -->
 <section class="sec wrap" id="stops" aria-labelledby="stops-title">
-  <span class="eyebrow">昆明 → 丽江 → 虎跳峡 → 香格里拉 → 飞来寺 → 雨崩 → 回家</span>
-  <h2 class="sec-title" id="stops-title">七站</h2>
-  <p class="sec-lead">每一站怎么去、住哪、大概花多少。价格是攻略和平台上的参考价。</p>
+  <span class="eyebrow">昆明 → 丽江 → 虎跳峡 → 香格里拉 → 飞来寺与梅里东坡 → 成都</span>
+  <h2 class="sec-title" id="stops-title">六站</h2>
+  <p class="sec-lead">沿途停留和转场记录。<a href="plan.html#sec-days">查看每日行程与花费</a>。</p>
   <div class="stops">
 
   <article class="stop panel" id="kunming" data-own="photos/kunming.jpg" data-alt="1890" data-lv="easy" data-day="第 2 天" data-type="吃一天">
@@ -383,33 +360,31 @@
       <span class="credit">视频：<a href="https://commons.wikimedia.org/wiki/File:%E5%A4%A9%E6%B0%94%E5%9B%9E%E6%9A%96_%E8%B6%8A%E5%86%AC%E7%BA%A2%E5%98%B4%E9%B8%A5%E5%8D%B3%E5%B0%86%E9%A3%9E%E7%A6%BB%E6%98%86%E6%98%8E.webm">中国新闻社</a>，<a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a>，有剪裁</span>
     </div>
     <div class="text">
-      <div class="head"><div><span class="coord">25°03′N 102°43′E</span><h3>昆明</h3></div><span class="when">11.08</span></div>
+      <div class="head"><div><span class="coord">25°03′N 102°43′E</span><h3>昆明</h3></div><span class="when">11.07 – 11.08</span></div>
       <div class="nums"></div>
-      <p class="story">七号晚上八点五十从杭州起飞，半夜十二点半落地，直接去青旅睡觉。八号一整天什么都不赶，就是吃。十一月红嘴鸥刚飞回来，翠湖和滇池边都能看到。</p>
+      <p class="story">七号晚上八点五十从杭州起飞，到了昆明坐机场大巴进城。八号在昆明吃了一天。</p>
       <dl class="facts">
-        <dt>机票</dt><dd>杭州飞昆明，已订，520 元</dd>
-        <dt>车</dt><dd>长水机场 T1 的 7 号口出来右转，售票亭上贴着机场官方小程序，25 元大巴进城，坐哪条线看自己的行程，推荐泰丽酒店站下车。也可以坐机场滴滴，扫码能看到很多条线路，新客 15 元</dd>
-        <dt>住</dt><dd>南屏街的青旅，一晚 20–30 元</dd>
-        <dt>吃</dt><dd>盘龙区的菜包鱼烧烤，云阿蛮的生烫牛肉米线，甩两碗，马家小厨，BA（顺城购物中心店），乳扇，柠气的糯米香柠檬茶。一天 100–200 元</dd>
+        <dt>机票</dt><dd>杭州飞昆明，520 元</dd>
+        <dt>车</dt><dd>机场大巴 25 元</dd>
+        <dt>住</dt><dd>南屏街青旅，两笔住宿共 50 元</dd>
+        <dt>吃</dt><dd>菜包鱼烧烤、生烫牛肉米线、云南粑粑和糯米香柠檬茶</dd>
       </dl>
       <figure class="inset"><img src="assets/mixian.webp" alt="一碗过桥米线" loading="lazy"><figcaption>过桥米线<span class="fig-credit">照片：<a href="https://commons.wikimedia.org/wiki/File:%E4%BA%91%E5%8D%97%E8%BF%87%E6%A1%A5%E7%B1%B3%E7%BA%BF.jpg">Liuxingy</a>，<a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a></span></figcaption></figure>
     </div>
   </article>
 
-  <article class="stop panel" id="lijiang" data-own="photos/lijiang.jpg" data-alt="2400" data-lv="easy" data-day="第 3 天" data-type="补给，早睡">
+  <article class="stop panel" id="lijiang" data-own="photos/lijiang.jpg" data-alt="2400" data-lv="easy" data-day="第 3 天、第 10 天" data-type="到古城补给">
     <div class="media">
       <video class="bg" src="assets/video/lijiang-yulong.mp4" data-poster="assets/video/lijiang-yulong.webp" muted loop playsinline preload="none" aria-hidden="true"></video>
       <span class="credit">视频：黑龙潭和玉龙雪山，<a href="https://pixabay.com/videos/id-344253/">Yuxuan-Ma</a>，Pixabay</span>
     </div>
     <div class="text">
-      <div class="head"><div><span class="coord">26°52′N 100°14′E</span><h3>丽江</h3></div><span class="when">11.09</span></div>
+      <div class="head"><div><span class="coord">26°52′N 100°14′E</span><h3>丽江</h3></div><span class="when">11.09、11.16</span></div>
       <div class="nums"></div>
-      <p class="story">早上从昆明坐动车，三个多小时到。这天不赶路，在古城里买齐补给，早点睡，让身体先习惯两千多米。</p>
+      <p class="story">九号从昆明坐动车到丽江，在古城吃饭、买补给。十六号又回到丽江。</p>
       <dl class="facts">
-        <dt>动车</dt><dd>昆明到丽江二等座 170–210 元，三个半到四个半小时</dd>
-        <dt>车</dt><dd>火车站到古城，公交或打车 10–30 元</dd>
-        <dt>住</dt><dd>古城青旅床位 40–100 元</dd>
-        <dt>吃</dt><dd>40–70 元</dd>
+        <dt>动车</dt><dd>昆明到丽江，166 元</dd>
+        <dt>公交</dt><dd>丽江 4 路，1.80 元</dd>
       </dl>
       <figure class="inset"><img src="assets/lijiang.webp" alt="丽江古城的水车" loading="lazy"><figcaption>古城的水车<span class="fig-credit">照片：<a href="https://commons.wikimedia.org/wiki/File:Lijiang_Yunnan_Old-town-02.jpg">CEphoto, Uwe Aranas</a>，<a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a></span></figcaption></figure>
     </div>
@@ -423,86 +398,64 @@
     <div class="text">
       <div class="head"><div><span class="coord">27°14′N 100°08′E</span><h3>虎跳峡</h3></div><span class="when">11.10 – 11.11</span></div>
       <div class="nums"></div>
-      <p class="story">第一段真正的徒步。二十八道拐碎石多、坡陡，走慢一点。晚上住半山的客栈，第二天走到中峡，坐车上香格里拉。</p>
+      <p class="story">十号从丽江去虎跳峡徒步，十一号从中虎跳坐车到香格里拉。</p>
       <dl class="facts">
-        <dt>门票</dt><dd>45 元，小程序买 36 元</dd>
-        <dt>车</dt><dd>丽江到桥头 30–50 元，拼车到起点 20 元，中峡到香格里拉 50–120 元</dd>
-        <dt>住</dt><dd>茶马或中途客栈 60–120 元</dd>
-        <dt>吃</dt><dd>山里一天 80–120 元</dd>
+        <dt>班车</dt><dd>丽江到虎跳峡 51 元，中虎跳到香格里拉 51 元</dd>
+        <dt>拼车</dt><dd>分摊后自己付 30 元</dd>
+        <dt>驮包</dt><dd>200 元</dd>
       </dl>
       <figure class="inset"><img src="assets/hutiaoxia.webp" alt="从高处看虎跳峡和金沙江" loading="lazy"><figcaption>高路上看金沙江<span class="fig-credit">照片：<a href="https://commons.wikimedia.org/wiki/File:Tiger_Leaping_Gorge_-_4136178649.jpg">Alexander Savin</a>，<a href="https://creativecommons.org/licenses/by/2.0/">CC BY 2.0</a></span></figcaption></figure>
     </div>
   </article>
 
-  <article class="stop panel" id="xgll" data-own="photos/xianggelila.jpg" data-alt="3300" data-lv="easy" data-day="第 5 天" data-type="适应海拔">
+  <article class="stop panel" id="xgll" data-own="photos/xianggelila.jpg" data-alt="3300" data-lv="easy" data-day="第 5–7 天" data-type="住独克宗古城">
     <div class="media">
       <img src="assets/dukezong.webp" alt="" loading="lazy">
       <span class="credit">照片：独克宗古城，<a href="https://commons.wikimedia.org/wiki/File:20260225_Skyline_of_Dukezong_Ancient_Town_Shangri-La_12.jpg">祝鱼贵</a>，<a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a></span>
     </div>
     <div class="text">
-      <div class="head"><div><span class="coord">27°49′N 99°42′E</span><h3>香格里拉</h3></div><span class="when">11.11</span></div>
+      <div class="head"><div><span class="coord">27°49′N 99°42′E</span><h3>香格里拉</h3></div><span class="when">11.11 – 11.13</span></div>
       <div class="nums"></div>
-      <p class="story">从峡谷里上来，海拔一下到了三千三。住独克宗古城，慢慢走，喝点热的，早点睡，第二天一早去德钦。</p>
+      <p class="story">十一号从虎跳峡上来，住独克宗古城。十三号买了古城东门发车的班车票去飞来寺。</p>
       <dl class="facts">
-        <dt>住</dt><dd>古城青旅床位 43–80 元</dd>
-        <dt>吃</dt><dd>40–70 元</dd>
+        <dt>住</dt><dd>两笔独克宗古城青旅订单，46 元和 43 元</dd>
+        <dt>吃</dt><dd>牦牛肉干锅、牦牛肉米线和酥油茶</dd>
       </dl>
       <figure class="inset"><img src="assets/dukezong-baita.webp" alt="独克宗古城里的白塔" loading="lazy"><figcaption>独克宗古城<span class="fig-credit">照片：<a href="https://commons.wikimedia.org/wiki/File:Dukezong_(21005894600).jpg">Luca Casartelli</a>，<a href="https://creativecommons.org/licenses/by-sa/2.0/">CC BY-SA 2.0</a></span></figcaption></figure>
     </div>
   </article>
 
-  <article class="stop panel" id="feilaisi" data-own="photos/rizhaojinshan.jpg" data-alt="3400" data-lv="easy" data-day="第 6–7 天" data-type="等日照金山">
+  <article class="stop panel" id="feilaisi" data-place="飞来寺" data-own="photos/rizhaojinshan.jpg" data-alt="3400" data-lv="hard" data-day="第 7–9 天" data-type="凌晨爬梅里东坡">
     <div class="media">
       <img src="assets/meili-sunrise.webp" alt="" loading="lazy">
       <span class="credit">照片：卡瓦格博的晨光，<a href="https://commons.wikimedia.org/wiki/File:Kawagebo_%E5%8D%A1%E7%93%A6%E6%A0%BC%E5%8D%9A,_Meili_Snow_Mountains_%E6%A2%85%E9%87%8C%E9%9B%AA%E5%B1%B1,_Yunnan,_2009_-_51993029651.jpg">JL Cogburn</a>，<a href="https://creativecommons.org/licenses/by-sa/2.0/">CC BY-SA 2.0</a></span>
     </div>
     <div class="text">
-      <div class="head"><div><span class="coord">28°26′N 98°52′E</span><h3>飞来寺</h3></div><span class="when">11.12 – 11.13</span></div>
+      <div class="head"><div><span class="coord">28°26′N 98°52′E</span><h3>飞来寺与梅里东坡</h3></div><span class="when">11.13 – 11.15</span></div>
       <div class="nums"></div>
-      <p class="story">在飞来寺住一晚，只为第二天早上那几分钟：太阳先照到卡瓦格博的顶，再一点点往下，整排雪山变成金色。看完就出发去雨崩。</p>
+      <p class="story">十三号从香格里拉到飞来寺。十四号坐摩托上下山，晚上包车去明永村。十五号凌晨四点，从明永村出发爬梅里东坡。</p>
       <dl class="facts">
-        <dt>车</dt><dd>香格里拉经德钦到飞来寺 65–100 元</dd>
-        <dt>住</dt><dd>青旅床位 50–80 元</dd>
-        <dt>门票</dt><dd>观景台 0–60 元，可能不用</dd>
-        <dt>吃</dt><dd>40–70 元</dd>
+        <dt>班车</dt><dd>香格里拉到飞来寺，70 元</dd>
+        <dt>摩托</dt><dd>十四号上下山，120 元</dd>
+        <dt>包车</dt><dd>十四号晚去明永村，130 元</dd>
+        <dt>饮料</dt><dd>可乐，5 元</dd>
       </dl>
       <figure class="inset"><img src="assets/kawagebo.webp" alt="梅里雪山主峰卡瓦格博" loading="lazy"><figcaption>卡瓦格博，6740 m<span class="fig-credit">照片：<a href="https://commons.wikimedia.org/wiki/File:%E5%8D%A1%E7%93%A6%E6%A0%BC%E5%8D%9A%E5%B3%B0_-_2025-05-10_IMG_3511.jpg">瑞丽江的河水</a>，<a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a></span></figcaption></figure>
     </div>
   </article>
 
-  <article class="stop panel" id="yubeng" data-own="photos/binghu.jpg" data-alt="3100" data-lv="mid" data-day="第 7–10 天" data-type="徒步三天">
-    <div class="media">
-      <img src="assets/yubeng.webp" alt="" loading="lazy">
-      <span class="credit">照片：雨崩村，<a href="https://commons.wikimedia.org/wiki/File:Deqen,_Yunnan,_China_-_panoramio_(23).jpg">christiali</a>，<a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a></span>
-    </div>
-    <div class="text">
-      <div class="head"><div><span class="coord">28°23′N 98°47′E</span><h3>雨崩</h3></div><span class="when">11.13 – 11.16</span></div>
-      <div class="nums"></div>
-      <p class="story">从西当坐接驳车进村，在雪山脚下住四晚。神瀑一天，冰湖一天，最后一天什么都不做，坐在村里看山。天气不好就拿休息日补走。</p>
-      <dl class="facts">
-        <dt>车</dt><dd>飞来寺到西当拼车 30–50 元；接驳车上雨崩 167 元、下雨崩 198 元，进出各一次</dd>
-        <dt>门票</dt><dd>55 元，另加保险</dd>
-        <dt>住</dt><dd>四晚，淡季床位每晚 80–150 元</dd>
-        <dt>吃</dt><dd>四天，每天 80–120 元</dd>
-      </dl>
-      <figure class="inset"><img src="assets/binghu.webp" alt="雨崩冰湖" loading="lazy"><figcaption>冰湖，约 3900 m<span class="fig-credit">照片：<a href="https://commons.wikimedia.org/wiki/File:Deqen,_Yunnan,_China_-_panoramio_(14).jpg">christiali</a>，<a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a></span></figcaption></figure>
-    </div>
-  </article>
-
-  <article class="stop panel" id="chengdu" data-place="成都" data-place-alt="500" data-own="photos/chengdu.jpg" data-alt="10" data-lv="easy" data-day="第 11–15 天" data-type="歇两天，坐飞机">
+  <article class="stop panel" id="chengdu" data-own="photos/chengdu.jpg" data-alt="500" data-lv="easy" data-day="第 12 天" data-type="到朋友家">
     <div class="media">
       <video class="bg" src="assets/video/chengdu-panda.mp4" data-poster="assets/video/chengdu-panda.webp" muted loop playsinline preload="none" aria-hidden="true"></video>
       <span class="credit">视频：成都大熊猫繁育研究基地，<a href="https://commons.wikimedia.org/wiki/File:Chengdu_Research_Base_of_Giant_Panda_Breeding-P1680515_Date_2019-12-27.webm">Josep Panadero</a>，<a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>，有剪裁</span>
     </div>
     <div class="text">
-      <div class="head"><div><span class="coord">3300 m → 10 m</span><h3>回家</h3></div><span class="when">11.17 – 11.21</span></div>
+      <div class="head"><div><span class="coord">30°39′N 104°04′E</span><h3>成都</h3></div><span class="when">11.18</span></div>
       <div class="nums"></div>
-      <p class="story">出雨崩，经德钦回香格里拉，住两晚歇一歇，也留一天机动。十九号晚上飞成都，在朋友家住两晚，一天之内从三千多米回到平原。二十一号早上八点十分起飞，十点四十到杭州。</p>
+      <p class="story">十六号回到丽江，十七号转场，十八号到成都朋友家。这趟云南行到这里结束。</p>
       <dl class="facts">
-        <dt>车</dt><dd>西当到德钦 30–60 元，德钦到香格里拉 65–100 元，进机场 20–40 元</dd>
-        <dt>机票</dt><dd>迪庆飞成都 600–750 元，成都飞杭州 550–650 元</dd>
-        <dt>住</dt><dd>香格里拉两晚，古城青旅床位每晚 43–80 元；成都朋友家，不花钱</dd>
-        <dt>吃</dt><dd>三天，每天 40–70 元</dd>
+        <dt>地铁</dt><dd>成都龙泉驿火车站到红星桥，5 元</dd>
+        <dt>住</dt><dd>成都朋友家</dd>
       </dl>
     </div>
   </article>
@@ -512,29 +465,15 @@
 
 <!-- 账本 -->
 <section class="sec wrap" id="ledger" aria-labelledby="ledger-title">
-  <span class="eyebrow">一个人，十五天</span>
+  <span class="eyebrow">11 月 7 日 – 18 日</span>
   <h2 class="sec-title" id="ledger-title">账本</h2>
-  <p class="sec-lead">按攻略和平台参考价估的区间，一站一站算，昆明按到了以后的实际价。成都住朋友家，不算在内。按类别看：交通 2,509–3,121，住宿 639–1,200，吃饭 740–1,220，门票 91–175，杂费 300–500。</p>
+  <p class="sec-lead">从杭州出发到抵达成都朋友家，按已核对的个人净支出统计。未核对的交易仍待补记。</p>
   <div class="panel ledger-grid">
-    <div class="total">4,279 – 6,216<small>元，一个人，十五天</small></div>
+    <div><div class="total"><span data-trip-total>—</span><small>一个人，十二天</small></div>
+      <a class="ledger-link" href="plan.html#sec-days">查看逐日账目 →</a>
+    </div>
     <ul class="rows" id="rows"></ul>
   </div>
-</section>
-
-<!-- 清单 -->
-<section class="sec wrap" id="todo" aria-labelledby="todo-title">
-  <span class="eyebrow">勾选会保存在这台设备的浏览器里</span>
-  <h2 class="sec-title" id="todo-title">出发前</h2>
-  <ul class="panel todo" id="todo-list">
-    <li><label><input type="checkbox" value="km-bed"><span>订昆明的青旅两晚，入住日选 11 月 7 日，半夜才到</span><span class="due">11.07</span></label></li>
-    <li><label><input type="checkbox" value="km-train"><span>买昆明到丽江的动车票</span><span class="due">11.09</span></label></li>
-    <li><label><input type="checkbox" value="fly-ctu"><span>订迪庆飞成都的机票</span><span class="due">11.19</span></label></li>
-    <li><label><input type="checkbox" value="fly-hgh"><span>订成都飞杭州的机票</span><span class="due">11.21</span></label></li>
-    <li><label><input type="checkbox" value="yb-bed"><span>订雨崩床位，问清西当接驳车现在怎么坐</span><span class="due">出发前</span></label></li>
-    <li><label><input type="checkbox" value="friend"><span>告诉成都的朋友 11 月 19 日晚上到</span><span class="due">出发前</span></label></li>
-    <li><label><input type="checkbox" value="gear"><span>头灯、登山杖、羽绒服、充电宝、身份证</span><span class="due">出发前</span></label></li>
-  </ul>
-  <p class="todo-count" id="todo-count"></p>
 </section>
 </main>
 
@@ -553,7 +492,6 @@
         <li>独克宗古城：祝鱼贵，CC BY-SA 4.0</li>
         <li>独克宗白塔：Luca Casartelli，CC BY-SA 2.0</li>
         <li>虎跳峡：Alexander Savin，CC BY 2.0；高路上看峡谷：StateStreet，CC BY-SA 3.0</li>
-        <li>雨崩村、冰湖：christiali，CC BY 3.0</li>
       </ul>
       <p>以上素材来自 Wikimedia Commons 和 Pixabay，按各自的许可使用，原链接在各图右下角。</p>
     </div>
@@ -561,13 +499,8 @@
       <h4>地图和数据</h4>
       <ul>
         <li>首屏地图：卫星图 <a href="https://s2maps.eu">Sentinel-2 cloudless 2023</a>，EOX IT Services GmbH，含经过处理的 Copernicus Sentinel 数据（2023），<a href="https://creativecommons.org/licenses/by-nc-sa/4.0/">CC BY-NC-SA 4.0</a>；地形 Mapzen Terrain Tiles（AWS）；路线按 © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> 贡献者的道路和步道数据（OSRM 路由）画</li>
-        <li>首屏地图上的路线是按道路和步道算出来的大致走法，不是自己走的轨迹；地形高度放大了两倍多。海拔线按每天的落脚点画。神瀑的海拔按地形数据估。海拔和价格都是约数（昆明一站是实际价），2026 年 11 月 4 日整理，11 月 8 日更新</li>
+        <li>首屏路线为主要站点示意。地形经过垂直放大，海拔线采用沿途主要地点的约数。旅行花费来自已核对的个人账本。</li>
         <li>版式参考 Dribbble 上的 TheTrail 徒步仪表盘设计；首屏的航拍路线和立牌参考了网上一张西湖徒步线的示意图</li>
-      </ul>
-      <h4>参考</h4>
-      <ul>
-        <li><a href="https://www.huxiu.com/article/4896784.html">虎嗅：雨崩公路通车后首个国庆</a></li>
-        <li><a href="https://www.zhunaqu.com/diqing/article/17245">住哪去：雨崩 2026</a></li>
       </ul>
     </div>
   </div>
@@ -575,49 +508,45 @@
 
 <a class="totop" href="#top" aria-label="回到顶部"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg></a>
 
+<script src="trip-expenses.js"></script>
 <script>
   const $ = (id) => document.getElementById(id);
   const fmt = (n) => n.toLocaleString('en-US');
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const LV = { easy: '轻松', mid: '中等', hard: '累' };
 
-  // ---------- 账本数据：[站, 低, 高]，前七项和下面的 .stop 一一对应 ----------
-  const COST = [['昆明', 675, 805], ['丽江', 260, 410], ['虎跳峡', 276, 475], ['香格里拉', 83, 150], ['飞来寺', 155, 310], ['雨崩', 1059, 1596], ['回家', 1471, 1970], ['杂费', 300, 500]];
-  const MAX = 2000;
-
   // ---------- 每一站：数据从 .stop 里读，首屏的地图、卡片、详情卡都用它 ----------
-  const STOPS = [...document.querySelectorAll('.stop')].map((el, i) => {
-    const d = el.dataset, name = el.querySelector('h3').textContent, cost = `${fmt(COST[i][1])} – ${fmt(COST[i][2])}`;
-    console.assert(COST[i][0] === name, `COST 第 ${i} 项应该是 ${name}`);
-    el.querySelector('.nums').innerHTML = `<span class="big">${fmt(+d.alt)}<small>m</small></span><span class="tag"><i class="dot ${d.lv}"></i>${LV[d.lv]}</span><span class="meta"><i class="dot"></i>${cost} 元，这一站</span>`;
+  const STOPS = [...document.querySelectorAll('.stop')].map((el) => {
+    const d = el.dataset, name = el.querySelector('h3').textContent;
+    el.querySelector('.nums').innerHTML = `<span class="big">${fmt(+d.alt)}<small>m</small></span><span class="tag"><i class="dot ${d.lv}"></i>${LV[d.lv]}</span>`;
     const pic = el.querySelector('.inset img') || el.querySelector('.media img');
-    return { el, k: el.id, name, place: d.place || name, placeAlt: +(d.placeAlt || d.alt), cost, alt: +d.alt, lv: d.lv, day: d.day, type: d.type,
+    return { el, k: el.id, name, place: d.place || name, placeAlt: +(d.placeAlt || d.alt), alt: +d.alt, lv: d.lv, day: d.day, type: d.type,
       coord: el.querySelector('.coord').textContent, date: el.querySelector('.when').textContent,
       img: pic ? pic.getAttribute('src') : el.querySelector('.media video').dataset.poster };
   });
 
   // ---------- 首屏地图 ----------
   // 经纬度，只用来算图外去向的直线距离：图上的位置是 tools/map 渲染时连地形一起投影好的，在下面的 VIEWS 里。
-  // 虎跳峡取高路上的中途客栈，雨崩取上、下村之间。
+  // 虎跳峡取高路上的中途客栈。
   // tools/map/places.mjs、tools/flight/render.html 各有一份同样的表，改坐标要三处一起改，再重新渲染底图
   const P = {
     hangzhou: [120.2052, 30.249], kunming: [102.7097, 25.0453], lijiang: [100.2353, 26.8739], hutiaoxia: [100.1346, 27.2406], xgll: [99.7076, 27.8105],
-    feilaisi: [98.8803, 28.4463], yubeng: [98.792, 28.3966], shenpu: [98.7549, 28.3671], binghu: [98.7472, 28.408], chengdu: [104.0657, 30.6595],
+    feilaisi: [98.8803, 28.4463], chengdu: [104.0657, 30.6595],
   };
-  const NAME = { hangzhou: '杭州', kunming: '昆明', chengdu: '成都' };
+  const NAME = { kunming: '昆明' };
   const km = (a, b) => {   // 两地直线距离
     const [l1, p1] = P[a].map((d) => d * Math.PI / 180), [l2, p2] = P[b].map((d) => d * Math.PI / 180);
     return 12742 * Math.asin(Math.sqrt(Math.sin((p2 - p1) / 2) ** 2 + Math.cos(p1) * Math.cos(p2) * Math.sin((l2 - l1) / 2) ** 2));
   };
-  // 每个视图一张横图（d）一张竖图（m，手机竖屏）。at：各点在图上的位置（百分比）；line/fly/stub/flystub：每段路线在图上的 SVG path（像素，图是 w×h）
+  // 每个视图一张横图（d）一张竖图（m，手机竖屏）。at 为图上位置百分比，line、fly、stub 为以像素为单位的 SVG 路径。
   // <map-data> 由 tools/map/render.mjs 生成，别手改
-  const VIEWS = {"nw":{"d":{"img":"assets/hero-nw.webp?v=517df664","w":2400,"h":1500,"at":{"hangzhou":[150.74,11.47],"kunming":[197.67,94.81],"lijiang":[65.37,58.56],"hutiaoxia":[58.26,52.06],"xgll":[44.69,44.51],"feilaisi":[26.48,39.98],"yubeng":[24.82,41.01],"chengdu":[74.47,19.71],"kawagebo":[22.38,38.41],"yulong":[61.09,51.9],"lijiang>kunming":[69.6,66.95],"lijiang>kunming~":[69.17,64.93],"xgll>chengdu":[52.06,37.97],"xgll>chengdu~":[51.32,38.53]},"line":["M1569 878L1570 878L1569 877L1573 874L1570 877L1564 876L1546 879L1531 879L1527 904L1529 907L1527 908L1521 907L1514 909L1496 903L1480 903L1470 901L1468 899L1467 902L1463 901L1463 903L1461 902L1460 904L1461 902L1460 902L1456 907L1455 905L1451 906L1451 904L1457 897L1452 895L1452 893L1454 892L1451 890L1451 882L1441 875L1441 872L1436 866L1436 860L1434 861L1431 855L1422 852L1422 847L1415 841L1407 838L1401 833L1392 830L1382 815L1383 813L1373 810L1370 807","M1370 807L1372 809L1375 808L1378 811L1382 812L1399 804L1398 801L1401 796L1399 796L1399 794L1401 790L1398 781","M1398 781L1400 788L1401 790L1404 785L1403 783L1404 780L1406 780L1404 779","M1404 779L1405 780L1403 783L1404 785L1401 790L1400 789L1401 792L1399 794L1399 796L1401 796L1398 801L1399 804L1385 811L1379 812L1373 810L1370 806L1367 806L1364 803L1347 798L1339 792L1338 788L1335 787L1332 784L1329 784L1327 782L1322 781L1317 777L1306 774L1299 766L1292 764L1285 766L1282 764L1280 758L1284 753L1277 752L1270 748L1265 747L1259 740L1249 741L1240 737L1232 730L1226 730L1224 725L1213 724L1206 720L1198 723L1192 720L1186 720L1182 717L1178 717L1173 713L1159 712L1153 710L1146 706L1138 705L1128 700L1119 698L1116 695L1106 695L1096 687L1096 685L1086 683L1074 677L1077 676L1073 672L1075 669L1073 668","M1073 668L1070 663L1051 660L1045 656L1035 655L1027 651L1024 652L1013 646L997 643L992 644L986 643L984 641L982 643L966 639L960 641L957 639L948 640L935 648L931 648L929 650L926 649L920 653L916 651L913 652L911 650L913 647L911 648L911 647L908 649L906 644L903 646L901 644L902 642L900 642L904 637L899 640L897 640L896 638L893 640L891 639L889 636L893 633L888 634L886 632L871 629L867 631L850 626L847 628L839 626L839 624L829 621L828 623L826 621L832 622L824 621L821 619L825 621L824 619L824 620L814 617L795 616L793 618L791 616L788 619L780 615L780 616L773 614L773 612L774 614L779 613L781 616L783 614L786 614L787 611L786 613L783 612L781 614L775 608L773 610L770 610L768 606L766 609L762 608L754 606L762 605L764 607L762 604L759 604L756 602L755 604L753 601L751 604L747 601L741 601L727 596L716 601L693 592L682 595L685 594L677 594L677 593L675 594L673 593L673 591L670 595L666 595L667 592L662 594L658 591L656 591L656 590L654 592L655 589L653 591L651 589L651 590L648 591L650 593L650 597L645 596L642 592L639 596L637 595L640 598L637 597L636 600","M636 600L637 597L640 598L637 595L640 595L642 592L647 596L650 596L649 591L652 594L645 599L646 598L644 601L645 609L643 613L644 614L636 619L634 619L632 624L635 623L635 626L634 625L633 627L627 626L628 624L624 621L614 615","M614 615L616 616L608 607L604 612L600 612L596 613L597 616L596 615","M596 615L591 616L588 614L584 617L577 616","M596 615L597 616L596 613L604 612L607 609L607 608L603 605L597 606L586 601L582 602L577 607L573 608"],"fly":[],"stub":["M1569 878L1570 878L1569 877L1564 876L1570 877L1573 874L1586 881L1609 887L1631 900L1629 903L1632 908L1632 911L1641 915L1641 918L1636 923L1639 928L1642 932L1649 936L1650 940L1664 958L1657 968L1661 978L1667 984L1673 992L1670 999L1670 1004"],"flystub":["M1073 668L1078 663L1088 658L1102 646L1109 637L1113 636L1120 628L1124 630L1127 625L1136 621L1143 622L1148 621L1158 613L1163 612L1166 616L1177 600L1180 600L1182 597L1187 596L1192 597L1196 587L1200 588L1206 580L1212 580L1216 583L1218 582L1222 590L1227 580L1230 580L1232 578L1236 578L1242 584L1248 570L1249 570"]},"m":{"img":"assets/hero-nw-m.webp?v=62a3898e","w":1200,"h":1800,"at":{"hangzhou":[-419.85,-18.24],"kunming":[-64.06,-121.45],"lijiang":[42.65,67.68],"hutiaoxia":[54.28,56.97],"xgll":[54.2,42.96],"feilaisi":[43.04,32.84],"yubeng":[39.05,32.95],"chengdu":[314.75,43.45],"kawagebo":[36.92,30.05],"yulong":[50.61,57.64],"lijiang>kunming":[31.76,74.68],"lijiang>kunming~":[37.26,72.66],"xgll>chengdu":[69.78,42.28],"xgll>chengdu~":[65.67,41.9]},"line":["M512 1218L514 1219L516 1217L528 1218L518 1218L515 1215L515 1213L504 1209L488 1200L475 1190L401 1205L392 1209L390 1208L388 1203L377 1199L377 1196L375 1195L376 1194L374 1193L376 1188L376 1179L373 1178L374 1177L372 1175L366 1172L363 1169L364 1165L360 1162L360 1160L364 1158L358 1159L361 1157L358 1157L353 1158L359 1156L347 1159L356 1157L354 1156L360 1154L382 1155L393 1148L400 1150L406 1146L428 1141L432 1139L435 1134L452 1124L487 1111L488 1104L490 1101L506 1097L515 1088L516 1086L515 1082L524 1074L526 1066L542 1056L559 1047L566 1046L564 1042L567 1035","M567 1035L567 1038L565 1042L570 1047L598 1050L600 1047L606 1045L614 1044L618 1045L621 1044L621 1042L623 1043L628 1040L631 1042L635 1041L642 1037L643 1039L645 1036L643 1036L644 1033L645 1034L647 1032L646 1031L647 1028L645 1030L646 1026L651 1025","M651 1025L646 1026L645 1030L647 1028L646 1031L647 1032L645 1034L644 1033L643 1036L645 1036L643 1039L646 1038L648 1039L656 1037L659 1038L660 1036L664 1035L666 1036L670 1033L671 1035L674 1035L674 1031","M674 1031L675 1033L671 1034L674 1035L671 1035L670 1033L666 1036L664 1035L659 1038L656 1037L648 1039L646 1038L643 1039L642 1037L635 1041L631 1042L628 1040L623 1043L621 1042L621 1044L618 1045L614 1044L606 1045L598 1050L595 1050L570 1047L564 1042L572 1025L570 1021L571 1011L580 1001L584 1000L589 992L589 988L587 985L593 975L592 968L602 960L602 958L597 954L588 950L587 947L595 939L609 937L610 936L606 931L605 927L607 925L608 921L611 919L612 917L613 910L610 911L609 907L614 895L614 889L613 891L616 886L623 883L621 878L616 869L614 868L607 868L610 863L606 860L607 855L613 848L605 841L604 838L609 832L605 827L606 824L612 820L609 816L609 815L615 811L609 808L609 806L620 796L624 795L620 790L629 781L633 781L639 777L650 773","M650 773L660 769L657 768L659 768L658 765L652 760L656 757L657 752L654 749L655 743L650 743L651 735L646 729L647 726L646 725L646 723L648 721L646 722L644 714L643 713L642 715L642 712L636 710L614 712L610 711L608 712L606 711L598 711L593 709L600 704L600 705L598 706L601 700L602 702L605 699L614 698L617 696L620 697L619 698L619 695L618 696L617 693L619 692L629 692L628 691L629 688L626 684L620 682L621 681L620 680L622 679L619 676L620 675L619 673L615 673L613 670L618 668L606 663L609 664L608 661L613 662L605 657L608 659L609 657L608 658L599 652L594 650L593 651L587 646L585 647L582 645L579 645L580 646L583 647L577 641L576 640L575 641L577 642L577 640L575 637L577 636L577 639L580 638L580 640L582 639L585 641L587 638L585 640L581 638L581 634L580 634L581 632L579 634L577 632L578 629L573 630L567 624L572 626L573 625L574 628L571 621L570 622L570 619L567 621L566 617L563 616L554 606L547 609L545 607L542 595L541 596L540 595L545 597L544 596L544 594L543 595L543 592L541 595L539 595L542 592L539 593L539 589L542 588L541 590L544 587L535 593L531 591L532 587L529 589L525 588L525 592L521 590L519 591L516 591","M516 591L519 591L521 590L525 592L525 588L529 589L532 587L531 591L535 593L537 591L538 591L542 589L539 592L528 595L529 593L528 593L511 605L499 606L495 608L492 606L488 612L488 611L486 613L487 612L487 614L485 614L485 612L490 611L491 608L498 604L496 605L496 601","M496 601L496 602L491 597L489 598L482 590L479 588L474 591L470 592L470 594L469 593","M469 593L460 592L457 588L452 591L445 587","M469 593L470 594L470 592L474 591L477 589L476 585L470 579L465 577L460 581L456 580"],"fly":[],"stub":["M512 1218L514 1219L517 1217L515 1215L515 1213L513 1213L515 1213L515 1215L518 1218L528 1218L522 1226L520 1234L522 1239L520 1245L522 1257L514 1269L502 1281L500 1285L496 1287L492 1286L475 1293L467 1293L466 1303L463 1307L443 1308L423 1318L413 1328L402 1332L395 1338L381 1344"],"flystub":["M650 773L663 771L672 773L691 772L710 767L713 767L732 759L741 760L750 758L757 754L760 755L766 759L772 755L788 754L806 761L821 764L827 764L837 761"]}},"all":{"d":{"img":"assets/hero-all.webp?v=09adf8f1","w":2400,"h":1500,"at":{"hangzhou":[57.76,37.93],"kunming":[55.97,58.69],"lijiang":[48.31,61.05],"hutiaoxia":[47.29,60.56],"xgll":[45.32,60.69],"feilaisi":[42.58,61.55],"yubeng":[42.56,61.97],"chengdu":[44.98,50.14],"kawagebo":[42.28,61.96],"yulong":[47.69,60.77]},"line":["M1343 880L1340 882L1341 884L1337 883L1333 886L1328 887L1324 890L1319 890L1316 899L1312 901L1309 906L1300 909L1296 912L1290 912L1283 910L1274 911L1275 915L1269 920L1268 924L1261 927L1259 931L1252 934L1250 938L1244 933L1237 932L1230 933L1223 931L1214 932L1210 931L1204 934L1194 933L1182 929L1177 926L1173 920L1166 916L1159 916","M1159 916L1157 918L1159 920L1152 923L1144 916L1139 916L1137 913L1135 914","M1135 914L1137 910L1135 908","M1135 908L1135 908","M1135 908L1137 910L1137 913L1132 915L1124 912L1123 913L1122 911L1096 913L1088 910","M1088 910L1068 911L1065 916L1058 914L1043 918L1021 920L1022 923","M1022 923L1021 922L1022 921L1026 925L1020 926","M1020 926L1023 928L1022 930","M1022 930L1022 930","M1022 930L1023 928L1019 929"],"fly":["M1386 569L1343 880","M1088 910L1080 752","M1080 752L1152 696L1193 667L1208 655L1212 654L1230 642L1319 594L1370 573L1386 569"],"stub":[],"flystub":[]},"m":{"img":"assets/hero-all-m.webp?v=5ee4cf2f","w":1200,"h":1800,"at":{"hangzhou":[66.62,36.28],"kunming":[72.91,63.19],"lijiang":[48.68,67.72],"hutiaoxia":[45.11,67.11],"xgll":[38.44,67.52],"feilaisi":[29.2,69.19],"yubeng":[29.21,69.84],"chengdu":[34.69,51.96],"kawagebo":[28.25,69.9],"yulong":[46.52,67.36]},"line":["M875 1137L871 1139L871 1141L873 1144L867 1143L862 1149L854 1150L851 1152L848 1156L844 1156L841 1158L837 1173L832 1178L832 1184L830 1187L815 1193L814 1197L811 1199L800 1200L788 1196L773 1199L774 1202L777 1207L773 1211L773 1216L769 1218L768 1224L763 1229L757 1231L755 1238L749 1241L747 1245L745 1246L743 1252L730 1244L719 1242L707 1245L701 1245L696 1242L680 1244L674 1243L670 1248L664 1249L647 1248L640 1247L639 1244L630 1242L625 1243L623 1239L616 1237L613 1231L608 1228L607 1227L595 1219L584 1218L584 1219","M584 1219L584 1218L580 1223L584 1227L575 1232L575 1233L558 1221L550 1221L545 1217L543 1218","M543 1218L545 1216L546 1211L543 1208L541 1208","M541 1208L543 1208L541 1207","M541 1207L546 1210L545 1216L538 1220L524 1215L522 1218L520 1215L516 1216L504 1215L500 1217L476 1219L471 1217L465 1217L461 1215","M461 1215L431 1218L427 1220L427 1223L424 1227L418 1227L416 1224L412 1225L411 1224L399 1229L392 1229L386 1234L348 1240L350 1242L348 1244L350 1245","M350 1245L348 1244L350 1242L348 1241L350 1241L351 1244L356 1246L356 1249L358 1249L348 1251","M348 1251L352 1254L351 1257","M351 1257L351 1259","M351 1257L352 1254L346 1257"],"fly":["M799 653L807 673L816 707L832 789L853 936L866 1050L875 1137","M461 1215L416 935","M416 935L516 841L571 796L590 777L594 776L617 757L630 750L675 718L723 688L782 658L799 653"],"stub":[],"flystub":[]}}};
+  const VIEWS = {"nw":{"d":{"img":"assets/hero-nw.webp?v=517df664","w":2400,"h":1500,"at":{"hangzhou":[150.74,11.47],"kunming":[197.67,94.81],"lijiang":[65.37,58.56],"hutiaoxia":[58.26,52.06],"xgll":[44.69,44.51],"feilaisi":[26.48,39.98],"chengdu":[74.47,19.71],"kawagebo":[22.38,38.41],"yulong":[61.09,51.9],"lijiang>kunming":[69.6,66.95],"lijiang>kunming~":[69.17,64.93]},"line":["M1569 878L1570 878L1569 877L1573 874L1570 877L1564 876L1546 879L1531 879L1527 904L1529 907L1527 908L1521 907L1514 909L1496 903L1480 903L1470 901L1468 899L1467 902L1463 901L1463 903L1461 902L1460 904L1461 902L1460 902L1456 907L1455 905L1451 906L1451 904L1457 897L1452 895L1452 893L1454 892L1451 890L1451 882L1441 875L1441 872L1436 866L1436 860L1434 861L1431 855L1422 852L1422 847L1415 841L1407 838L1401 833L1392 830L1382 815L1383 813L1373 810L1370 807","M1370 807L1372 809L1375 808L1378 811L1382 812L1399 804L1398 801L1401 796L1399 796L1399 794L1401 790L1398 781","M1398 781L1400 788L1401 790L1404 785L1403 783L1404 780L1406 780L1404 779","M1404 779L1405 780L1403 783L1404 785L1401 790L1400 789L1401 792L1399 794L1399 796L1401 796L1398 801L1399 804L1385 811L1379 812L1373 810L1370 806L1367 806L1364 803L1347 798L1339 792L1338 788L1335 787L1332 784L1329 784L1327 782L1322 781L1317 777L1306 774L1299 766L1292 764L1285 766L1282 764L1280 758L1284 753L1277 752L1270 748L1265 747L1259 740L1249 741L1240 737L1232 730L1226 730L1224 725L1213 724L1206 720L1198 723L1192 720L1186 720L1182 717L1178 717L1173 713L1159 712L1153 710L1146 706L1138 705L1128 700L1119 698L1116 695L1106 695L1096 687L1096 685L1086 683L1074 677L1077 676L1073 672L1075 669L1073 668","M1073 668L1070 663L1051 660L1045 656L1035 655L1027 651L1024 652L1013 646L997 643L992 644L986 643L984 641L982 643L966 639L960 641L957 639L948 640L935 648L931 648L929 650L926 649L920 653L916 651L913 652L911 650L913 647L911 648L911 647L908 649L906 644L903 646L901 644L902 642L900 642L904 637L899 640L897 640L896 638L893 640L891 639L889 636L893 633L888 634L886 632L871 629L867 631L850 626L847 628L839 626L839 624L829 621L828 623L826 621L832 622L824 621L821 619L825 621L824 619L824 620L814 617L795 616L793 618L791 616L788 619L780 615L780 616L773 614L773 612L774 614L779 613L781 616L783 614L786 614L787 611L786 613L783 612L781 614L775 608L773 610L770 610L768 606L766 609L762 608L754 606L762 605L764 607L762 604L759 604L756 602L755 604L753 601L751 604L747 601L741 601L727 596L716 601L693 592L682 595L685 594L677 594L677 593L675 594L673 593L673 591L670 595L666 595L667 592L662 594L658 591L656 591L656 590L654 592L655 589L653 591L651 589L651 590L648 591L650 593L650 597L645 596L642 592L639 596L637 595L640 598L637 597L636 600"],"fly":[],"stub":["M1569 878L1570 878L1569 877L1564 876L1570 877L1573 874L1586 881L1609 887L1631 900L1629 903L1632 908L1632 911L1641 915L1641 918L1636 923L1639 928L1642 932L1649 936L1650 940L1664 958L1657 968L1661 978L1667 984L1673 992L1670 999L1670 1004"]},"m":{"img":"assets/hero-nw-m.webp?v=62a3898e","w":1200,"h":1800,"at":{"hangzhou":[-419.85,-18.24],"kunming":[-64.06,-121.45],"lijiang":[42.65,67.68],"hutiaoxia":[54.28,56.97],"xgll":[54.2,42.96],"feilaisi":[43.04,32.84],"chengdu":[314.75,43.45],"kawagebo":[36.92,30.05],"yulong":[50.61,57.64],"lijiang>kunming":[31.76,74.68],"lijiang>kunming~":[37.26,72.66]},"line":["M512 1218L514 1219L516 1217L528 1218L518 1218L515 1215L515 1213L504 1209L488 1200L475 1190L401 1205L392 1209L390 1208L388 1203L377 1199L377 1196L375 1195L376 1194L374 1193L376 1188L376 1179L373 1178L374 1177L372 1175L366 1172L363 1169L364 1165L360 1162L360 1160L364 1158L358 1159L361 1157L358 1157L353 1158L359 1156L347 1159L356 1157L354 1156L360 1154L382 1155L393 1148L400 1150L406 1146L428 1141L432 1139L435 1134L452 1124L487 1111L488 1104L490 1101L506 1097L515 1088L516 1086L515 1082L524 1074L526 1066L542 1056L559 1047L566 1046L564 1042L567 1035","M567 1035L567 1038L565 1042L570 1047L598 1050L600 1047L606 1045L614 1044L618 1045L621 1044L621 1042L623 1043L628 1040L631 1042L635 1041L642 1037L643 1039L645 1036L643 1036L644 1033L645 1034L647 1032L646 1031L647 1028L645 1030L646 1026L651 1025","M651 1025L646 1026L645 1030L647 1028L646 1031L647 1032L645 1034L644 1033L643 1036L645 1036L643 1039L646 1038L648 1039L656 1037L659 1038L660 1036L664 1035L666 1036L670 1033L671 1035L674 1035L674 1031","M674 1031L675 1033L671 1034L674 1035L671 1035L670 1033L666 1036L664 1035L659 1038L656 1037L648 1039L646 1038L643 1039L642 1037L635 1041L631 1042L628 1040L623 1043L621 1042L621 1044L618 1045L614 1044L606 1045L598 1050L595 1050L570 1047L564 1042L572 1025L570 1021L571 1011L580 1001L584 1000L589 992L589 988L587 985L593 975L592 968L602 960L602 958L597 954L588 950L587 947L595 939L609 937L610 936L606 931L605 927L607 925L608 921L611 919L612 917L613 910L610 911L609 907L614 895L614 889L613 891L616 886L623 883L621 878L616 869L614 868L607 868L610 863L606 860L607 855L613 848L605 841L604 838L609 832L605 827L606 824L612 820L609 816L609 815L615 811L609 808L609 806L620 796L624 795L620 790L629 781L633 781L639 777L650 773","M650 773L660 769L657 768L659 768L658 765L652 760L656 757L657 752L654 749L655 743L650 743L651 735L646 729L647 726L646 725L646 723L648 721L646 722L644 714L643 713L642 715L642 712L636 710L614 712L610 711L608 712L606 711L598 711L593 709L600 704L600 705L598 706L601 700L602 702L605 699L614 698L617 696L620 697L619 698L619 695L618 696L617 693L619 692L629 692L628 691L629 688L626 684L620 682L621 681L620 680L622 679L619 676L620 675L619 673L615 673L613 670L618 668L606 663L609 664L608 661L613 662L605 657L608 659L609 657L608 658L599 652L594 650L593 651L587 646L585 647L582 645L579 645L580 646L583 647L577 641L576 640L575 641L577 642L577 640L575 637L577 636L577 639L580 638L580 640L582 639L585 641L587 638L585 640L581 638L581 634L580 634L581 632L579 634L577 632L578 629L573 630L567 624L572 626L573 625L574 628L571 621L570 622L570 619L567 621L566 617L563 616L554 606L547 609L545 607L542 595L541 596L540 595L545 597L544 596L544 594L543 595L543 592L541 595L539 595L542 592L539 593L539 589L542 588L541 590L544 587L535 593L531 591L532 587L529 589L525 588L525 592L521 590L519 591L516 591"],"fly":[],"stub":["M512 1218L514 1219L517 1217L515 1215L515 1213L513 1213L515 1213L515 1215L518 1218L528 1218L522 1226L520 1234L522 1239L520 1245L522 1257L514 1269L502 1281L500 1285L496 1287L492 1286L475 1293L467 1293L466 1303L463 1307L443 1308L423 1318L413 1328L402 1332L395 1338L381 1344"]}},"all":{"d":{"img":"assets/hero-all.webp?v=09adf8f1","w":2400,"h":1500,"at":{"hangzhou":[57.76,37.93],"kunming":[55.97,58.69],"lijiang":[48.31,61.05],"hutiaoxia":[47.29,60.56],"xgll":[45.32,60.69],"feilaisi":[42.58,61.55],"chengdu":[44.98,50.14],"kawagebo":[42.28,61.96],"yulong":[47.69,60.77]},"line":["M1343 880L1340 882L1341 884L1337 883L1333 886L1328 887L1324 890L1319 890L1316 899L1312 901L1309 906L1300 909L1296 912L1290 912L1283 910L1274 911L1275 915L1269 920L1268 924L1261 927L1259 931L1252 934L1250 938L1244 933L1237 932L1230 933L1223 931L1214 932L1210 931L1204 934L1194 933L1182 929L1177 926L1173 920L1166 916L1159 916","M1159 916L1157 918L1159 920L1152 923L1144 916L1139 916L1137 913L1135 914","M1135 914L1137 910L1135 908","M1135 908L1135 908","M1135 908L1137 910L1137 913L1132 915L1124 912L1123 913L1122 911L1096 913L1088 910","M1088 910L1068 911L1065 916L1058 914L1043 918L1021 920L1022 923"],"fly":["M1386 569L1343 880"],"stub":[]},"m":{"img":"assets/hero-all-m.webp?v=5ee4cf2f","w":1200,"h":1800,"at":{"hangzhou":[66.62,36.28],"kunming":[72.91,63.19],"lijiang":[48.68,67.72],"hutiaoxia":[45.11,67.11],"xgll":[38.44,67.52],"feilaisi":[29.2,69.19],"chengdu":[34.69,51.96],"kawagebo":[28.25,69.9],"yulong":[46.52,67.36]},"line":["M875 1137L871 1139L871 1141L873 1144L867 1143L862 1149L854 1150L851 1152L848 1156L844 1156L841 1158L837 1173L832 1178L832 1184L830 1187L815 1193L814 1197L811 1199L800 1200L788 1196L773 1199L774 1202L777 1207L773 1211L773 1216L769 1218L768 1224L763 1229L757 1231L755 1238L749 1241L747 1245L745 1246L743 1252L730 1244L719 1242L707 1245L701 1245L696 1242L680 1244L674 1243L670 1248L664 1249L647 1248L640 1247L639 1244L630 1242L625 1243L623 1239L616 1237L613 1231L608 1228L607 1227L595 1219L584 1218L584 1219","M584 1219L584 1218L580 1223L584 1227L575 1232L575 1233L558 1221L550 1221L545 1217L543 1218","M543 1218L545 1216L546 1211L543 1208L541 1208","M541 1208L543 1208L541 1207","M541 1207L546 1210L545 1216L538 1220L524 1215L522 1218L520 1215L516 1216L504 1215L500 1217L476 1219L471 1217L465 1217L461 1215","M461 1215L431 1218L427 1220L427 1223L424 1227L418 1227L416 1224L412 1225L411 1224L399 1229L392 1229L386 1234L348 1240L350 1242L348 1244L350 1245"],"fly":["M799 653L807 673L816 707L832 789L853 936L866 1050L875 1137"],"stub":[]}}};
   // </map-data>
   const ALT_TEXT = { nw: '从高空斜看滇西北的卫星地形：左上是梅里雪山，右边是玉龙雪山', all: '从高空往东看云南、四川一直到杭州的卫星地形，地平线是弯的' };
-  // 每个视图标哪些站、图外的去向（[从哪, 往哪]，路线在图里只画了一截）、杭州（全程图里去程和回程的航线在这里汇合）
+  // 每个视图标哪些站、图外的去向（[从哪, 往哪]，路线在图里只画了一截）、杭州（全程图里的出发点）
   const SHOW = {
-    nw: { stops: ['lijiang', 'hutiaoxia', 'xgll', 'feilaisi', 'yubeng'], far: [['lijiang', 'kunming'], ['xgll', 'chengdu']], home: false },
-    all: { stops: ['kunming', 'lijiang', 'hutiaoxia', 'xgll', 'feilaisi', 'yubeng', 'chengdu'], far: [], home: true },
+    nw: { stops: ['lijiang', 'hutiaoxia', 'xgll', 'feilaisi'], far: [['lijiang', 'kunming']], home: false },
+    all: { stops: ['kunming', 'lijiang', 'hutiaoxia', 'xgll', 'feilaisi', 'chengdu'], far: [], home: true },
   };
   // 图上的雪山，点了切到看它的那一站：卡瓦格博在飞来寺看日照金山，玉龙雪山是丽江那一站的背景
   const PEAKS = [['kawagebo', '梅里雪山', 6740, 'feilaisi'], ['yulong', '玉龙雪山', 5596, 'lijiang']];
@@ -631,11 +560,16 @@
   function draw() {
     const L = VIEWS[view][tall.matches ? 'm' : 'd'], S = SHOW[view], at = (k) => L.at[k];
     const paths = (list, cls, more = '') => list.map((d) => `<path class="${cls}" d="${d}"${more}/>`).join('');
+    // 成都转场只画两地间的示意连接。
+    const transfer = S.home ? ['lijiang', 'chengdu'].map((k, index) => {
+      const [x, y] = at(k);
+      return `${index === 0 ? 'M' : 'L'}${x * L.w / 100} ${y * L.h / 100}`;
+    }).join('') : '';
     route.setAttribute('viewBox', `0 0 ${L.w} ${L.h}`);
     route.innerHTML = '<defs><marker id="tip" viewBox="0 0 10 10" refX="4" refY="5" markerWidth="3.2" markerHeight="3.2" orient="auto"><path d="M0 0 10 5 0 10z" fill="#FF3D8B"/></marker></defs>'
       + paths(L.line, 'shade draw', ' pathLength="1"') + paths(L.stub, 'shade late')
       + paths(L.line, 'line draw', ' pathLength="1"') + paths(L.stub, 'line late', ' marker-end="url(#tip)"')
-      + paths(L.fly, 'fly late') + paths(L.flystub, 'fly late', ' marker-end="url(#tip)"');
+      + paths(L.fly, 'fly late') + (transfer ? paths([transfer], 'transfer late') : '');
     // 按长度分 2.2 秒：每段的时长和起画时间
     const lines = [...route.querySelectorAll('.line.draw')], shades = route.querySelectorAll('.shade.draw'), len = lines.map((p) => p.getTotalLength()), total = len.reduce((a, b) => a + b, 0);
     let acc = 0;
@@ -654,8 +588,8 @@
       html += `<button class="pin" data-i="${i}" style="left:${x}%;top:${y}%" aria-label="${place}"><b>${place}<small>${fmt(placeAlt)} m</small></b></button>`;
     });
     for (const [k, name, alt, stop] of PEAKS) { const [x, y] = at(k); html += `<button class="pin peak" data-go="${at$(stop)}" style="left:${x}%;top:${y}%" aria-label="${name}，${STOPS[at$(stop)].name}一站"><b>${name}<small>${fmt(alt)} m</small></b></button>`; }
-    // 杭州：出发和回家的地方，点了切到“回家”那一站
-    if (S.home) html += `<button class="pin home" data-i="${at$('chengdu')}" style="left:${at('hangzhou')[0]}%;top:${at('hangzhou')[1]}%" aria-label="杭州"><b>杭州<small>10 m</small></b></button>`;
+    // 杭州出发，点了切到昆明一站。
+    if (S.home) html += `<button class="pin home" data-i="${at$('kunming')}" style="left:${at('hangzhou')[0]}%;top:${at('hangzhou')[1]}%" aria-label="杭州"><b>杭州<small>10 m</small></b></button>`;
     map.querySelectorAll('.pin, .far').forEach((el) => el.remove());
     map.insertAdjacentHTML('beforeend', html);
     document.querySelector('.legend').classList.toggle('off', view === 'all');
@@ -666,7 +600,7 @@
   // 规矩：牌子不压牌子、不压别的站在地上的点，杆子不从别的牌子后面穿过，都不压顶栏、筛选条、详情卡、卡片这些界面，不出屏幕。
   // 站的牌子按优先级（选中的站第一，其余按 RANK）一站站加进来，每加一站用回溯把已经加进来的重新排，排不下的那站只留地上的点；
   // 然后依次摆图外去向（箭头前方、两侧、后方）、雪山，没地方就藏起来
-  const RANK = ['yubeng', 'xgll', 'lijiang', 'kunming', 'chengdu', 'hutiaoxia', 'feilaisi'];   // 全程图里站挤，先保住这几站的牌子
+  const RANK = ['feilaisi', 'xgll', 'lijiang', 'kunming', 'chengdu', 'hutiaoxia'];   // 全程图里站挤，先保住这几站的牌子
   const AX = { '-0.5': '-50%', '-1': 'calc(-100% + 16px)', 0: '-16px' }, small = matchMedia('(max-width: 900px), (max-height: 820px)');   // 和 CSS 里小号立牌的条件一致
   function place() {
     const lv = small.matches ? [18, 46, 74, 8] : [24, 60, 96, 12];   // 最后一档是特别矮的杆，站挤在一起时用；小号立牌用矮的一套
@@ -716,10 +650,10 @@
     }
   }
   draw();
-  $('cards').innerHTML = STOPS.map(({ name, coord, alt, lv, cost, date, img }, i) => `<li class="card" data-i="${i}" tabindex="0" role="button" aria-label="${name}">
+  $('cards').innerHTML = STOPS.map(({ name, coord, alt, lv, date, img }, i) => `<li class="card" data-i="${i}" tabindex="0" role="button" aria-label="${name}">
       <small>${coord}</small><h3>${name}</h3><span class="when">${date}</span>
       <div class="alt">${fmt(alt)}<small>m</small></div>
-      <span class="tag"><i class="dot ${lv}"></i>${LV[lv]}</span><span class="meta"><i class="dot"></i>${cost} 元</span>
+      <span class="tag"><i class="dot ${lv}"></i>${LV[lv]}</span>
       <img src="${img}" alt="" loading="lazy"></li>`).join('');
 
   let cur = 0;
@@ -728,7 +662,7 @@
     const s = STOPS[cur];
     $('d-img').src = s.img; $('d-coord').textContent = s.coord; $('d-name').textContent = s.name; $('d-alt').textContent = fmt(s.alt);
     $('d-dot').className = `dot ${s.lv}`; $('d-tag').textContent = LV[s.lv]; $('d-day').textContent = s.day;
-    $('d-type').textContent = s.type; $('d-date').textContent = s.date; $('d-cost').textContent = `${s.cost} 元`;
+    $('d-type').textContent = s.type; $('d-date').textContent = s.date;
     $('d-more').href = `#${s.k}`;
     document.querySelectorAll('[data-i]').forEach((el) => el.classList.toggle('on', +el.dataset.i === cur));
     place();
@@ -737,7 +671,7 @@
   document.addEventListener('click', (e) => { const el = e.target.closest('[data-i], [data-go]'); if (el) select(+(el.dataset.go ?? el.dataset.i)); });
   $('cards').addEventListener('keydown', (e) => { if ((e.key === 'Enter' || e.key === ' ') && e.target.matches('.card')) { e.preventDefault(); select(+e.target.dataset.i); } });
   $('prev').onclick = () => select(cur - 1); $('next').onclick = () => select(cur + 1);
-  select(at$('yubeng'));   // 默认停在雨崩：全程最高的冰湖在这一站
+  select(at$('feilaisi'));
 
   // 滇西北 / 全程：新底图（当前屏幕用的那张）解码完再一起换，立牌不会先跳过去
   const views = document.querySelector('.views');
@@ -762,19 +696,13 @@
   const totop = document.querySelector('.totop');
   new IntersectionObserver(([e]) => totop.classList.toggle('on', !e.isIntersecting)).observe($('top'));
 
-  // ---------- 倒计时 ----------
-  (function () {
-    const start = new Date('2026-11-07T20:50:00+08:00'), end = new Date('2026-11-21T10:40:00+08:00'), now = new Date();
-    $('countdown').textContent = now < start ? `还有 ${Math.ceil((start - now) / 864e5)} 天出发` : now <= end ? `在路上，第 ${Math.floor((now - start) / 864e5) + 1} 天` : '已经回来了';
-  })();
-
   // ---------- 自己的照片：放进 photos/ 就替换掉配图，首屏卡片和详情卡也跟着换 ----------
   STOPS.forEach((s, i) => {
     const probe = new Image();
     probe.onload = () => {
       const img = s.el.querySelector('.inset img');
       if (img) { img.src = probe.src; s.el.querySelector('.fig-credit')?.remove(); }
-      else {   // 没有小图的站（回家）：停掉视频，用自己的照片当封面，去掉素材署名
+      else {   // 没有小图的站：停掉视频，用自己的照片当封面，去掉素材署名
         const v = s.el.querySelector('.media video');
         v.removeAttribute('src'); v.dataset.poster = v.poster = probe.src; v.load(); s.el.querySelector('.media .credit')?.remove();
       }
@@ -796,36 +724,26 @@
   document.querySelectorAll('video.bg').forEach((v) => vio.observe(v));
 
   // ---------- 账本 ----------
-  $('rows').innerHTML = COST.map(([n, lo, hi]) =>
-    `<li><span class="name">${n}</span><span class="track" aria-hidden="true"><span class="range" style="left:${lo / MAX * 100}%;width:${(hi - lo) / MAX * 100}%"></span></span><span class="val">${fmt(lo)} – ${fmt(hi)}</span></li>`).join('');
-
-  // ---------- 清单 ----------
-  // 沙盒 iframe 里访问 localStorage 会抛错：勾选照常能用，只是不保存
-  const store = (() => { try { return window.localStorage; } catch { return null; } })();
-  const KEY = 'yunnan2026-todo', saved = new Set(JSON.parse(store?.getItem(KEY) || '[]'));
-  const boxes = [...document.querySelectorAll('#todo-list input')];
-  const count = () => {
-    const left = boxes.filter((b) => !b.checked).length;
-    $('todo-count').textContent = left ? `还剩 ${left} 件。` : '都准备好了。';
-  };
-  boxes.forEach((b) => {
-    b.checked = saved.has(b.value);
-    b.addEventListener('change', () => { b.checked ? saved.add(b.value) : saved.delete(b.value); store?.setItem(KEY, JSON.stringify([...saved])); count(); });
+  document.querySelectorAll('[data-trip-total]').forEach((el) => {
+    el.textContent = `${formatTripExpense(tripExpenseTotal)} 元`;
   });
-  count();
+  const biggestExpense = Math.max(...tripExpenseTotals);
+  $('rows').innerHTML = tripExpenseCategories.map((name, index) => {
+    const amount = tripExpenseTotals[index];
+    return `<li><span class="name">${name}</span><span class="track" aria-hidden="true"><span class="range" style="left:0;width:${amount / biggestExpense * 100}%"></span></span><span class="val">${formatTripExpense(amount)}</span></li>`;
+  }).join('');
 
   // ---------- 海拔线 ----------
-  // [第几天（11 月 7 日零点起）, 海拔, 地名]；神瀑的海拔是按地形数据估的
+  // [日期（11 月 7 日零点起）, 地点海拔约数, 地名]
   const ALT = [
-    [0.87, 10, '杭州'], [1.02, 1890, '昆明'], [2.35, 1890], [2.55, 2400, '丽江'], [3.6, 2670, '虎跳峡'], [4.75, 3300, '香格里拉'], [5.7, 3400, '飞来寺'],
-    [6.6, 3100, '雨崩'], [7.5, 3700, '神瀑'], [7.8, 3100], [8.5, 3900, '冰湖'], [8.8, 3100], [9.7, 3100],
-    [10.7, 3300, '香格里拉'], [12.6, 3300], [12.9, 500, '成都'], [14.35, 500], [14.44, 10, '杭州'],
+    [0.87, 10, '杭州'], [1.02, 1890, '昆明'], [2.55, 2400, '丽江'], [3.6, 2670, '虎跳峡'],
+    [4.75, 3300, '香格里拉'], [6.7, 3400, '飞来寺'], [9.7, 2400, '丽江'], [11.3, 500, '成都'],
   ];
   const TOP = Math.max(...ALT.map(([, a]) => a));
   const svg = $('profile-svg');
   function drawProfile() {
     const w = svg.clientWidth, h = svg.clientHeight, m = 12, base = h - 30, narrow = w < 640;
-    const X = (d) => m + (d - 0.5) / 14.1 * (w - 2 * m);   // 7 号中午到 21 号下午
+    const X = (d) => m + (d - 0.5) / 11 * (w - 2 * m);   // 7 号中午到 18 号中午
     const Y = (a) => base - a / 4500 * (base - 36);
     const pts = ALT.map(([d, a]) => [X(d), Y(a)]);
     // 相邻两点之间画两头水平的三次曲线
@@ -833,9 +751,9 @@
     svg.setAttribute('viewBox', `0 0 ${w} ${h}`);
     svg.innerHTML = '<defs><linearGradient id="pf" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#161616" stop-opacity=".14"/><stop offset="1" stop-color="#161616" stop-opacity="0"/></linearGradient></defs>'
       + [1000, 2000, 3000, 4000].map((a) => `<line class="grid" x1="${m}" x2="${w - m}" y1="${Y(a)}" y2="${Y(a)}"/><text x="${w - m}" y="${Y(a) - 6}" text-anchor="end">${fmt(a)} m</text>`).join('')
-      + Array.from({ length: 15 }, (_, i) => `<text x="${X(i + 0.5)}" y="${h - 6}" text-anchor="middle">${i + 7}</text>`).join('')
+      + Array.from({ length: 12 }, (_, i) => `<text x="${X(i + 0.5)}" y="${h - 6}" text-anchor="middle">${i + 7}</text>`).join('')
       + `<path class="area" d="${line}L${pts.at(-1)[0]},${base}L${pts[0][0]},${base}Z"/><path class="shade draw" pathLength="1" d="${line}"/><path class="line draw" pathLength="1" d="${line}"/>`
-      // 窄屏地名挤，只标最高的冰湖
+      // 窄屏只标飞来寺
       + ALT.map(([d, a, n]) => n && (!narrow || a === TOP) ? `<g class="lab${a === TOP ? ' top' : ''}"><circle cx="${X(d)}" cy="${Y(a)}" r="${a === TOP ? 7 : 4}"/><text x="${X(d)}" y="${Y(a) - 16}" text-anchor="middle">${n}${a === TOP ? ` ${fmt(TOP)} m` : ''}</text></g>` : '').join('');
   }
   drawProfile();

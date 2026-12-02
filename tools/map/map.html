@@ -46,12 +46,11 @@
   });
 
   // 每个视图画哪些段：skip 不画；stubs 是图外的去向，只沿路线画一截（[从哪, 往哪, km]），末端放标签；fly 是图里的飞机段（整段大圆航线）。
-  // 全程图把杭州也框进图里：去程、回程两段航线在杭州汇合，杭州只出现一次。出雨崩回香格里拉走来时的路，route.geojson 里没有单独这一段
+  // 全程图从杭州飞昆明。丽江到成都的示意连线由首页根据站点坐标绘制。
   const VIEW = {
-    nw: { skip: ['kunming-lijiang'], stubs: [['lijiang', 'kunming', num('ks', 45)], ['xgll', 'chengdu', num('cs', 70)]], fly: [] },
-    all: { skip: [], stubs: [], fly: [['hangzhou', 'kunming'], ['xgll', 'chengdu'], ['chengdu', 'hangzhou']] },
+    nw: { skip: ['kunming-lijiang'], stubs: [['lijiang', 'kunming', num('ks', 45)]], fly: [] },
+    all: { skip: [], stubs: [], fly: [['hangzhou', 'kunming']] },
   }[q.get('view') || 'nw'];
-  const FLY = new Set(['xgll-chengdu', 'kunming-hangzhou', 'chengdu-hangzhou']);
   const ends = {};
   let legs = [];
   window.go = (route, places) => {
@@ -65,7 +64,7 @@
       if (leg && leg.properties.a !== a) line.reverse();
       line = cut(line, len);
       ends[`${a}>${b}`] = line.at(-1); ends[`${a}>${b}~`] = cut(line, Math.max(len - 8, 1)).at(-1);   // ~ 是往回 8 km 的点，页面用它定箭头方向
-      legs.push({ kind: FLY.has(`${a}-${b}`) ? 'flystub' : 'stub', line });
+      legs.push({ kind: 'stub', line });
     }
     const terrain = { source: 'dem', exaggeration: num('ex', 2.6) };
     const dem = { type: 'raster-dem', encoding: 'terrarium', tileSize: 256, maxzoom: 12, tiles: [DEM] };
@@ -119,7 +118,7 @@
     return far > tol ? [...thin(pts.slice(0, at + 1), tol).slice(0, -1), ...thin(pts.slice(at), tol)] : [a, b];
   };
   window.paths = (tol = 1) => {
-    const out = { line: [], fly: [], stub: [], flystub: [] };
+    const out = { line: [], fly: [], stub: [] };
     for (const { kind, line } of legs) out[kind].push('M' + thin(dens(line).map((ll) => { const p = map.project(ll); return [p.x, p.y]; }), tol).map((p) => p.map(Math.round).join(' ')).join('L'));
     return out;
   };

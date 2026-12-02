@@ -11,19 +11,19 @@ import { P } from './places.mjs';
 const HERE = new URL('.', import.meta.url), ROOT = new URL('../../', import.meta.url);
 // 每张图：视图、画布、起始机位，keys 这些点（有标签的）自动取景到 box（画面百分比 [左, 右, 上, 下]）里。
 // 横图、竖图的 box 两个视图共用（全程横图的框在共用框里面，往右上收了一点），所以首屏 CSS 里 .map 的大小和位置不分视图；改 box 要同步改 CSS 里的这几个数
-const NW = ['lijiang', 'hutiaoxia', 'xgll', 'feilaisi', 'yubeng', 'kawagebo', 'yulong', 'lijiang>kunming', 'xgll>chengdu'];
-const ALL = ['hangzhou', 'kunming', 'lijiang', 'hutiaoxia', 'xgll', 'feilaisi', 'yubeng', 'chengdu', 'kawagebo'];
+const NW = ['lijiang', 'hutiaoxia', 'xgll', 'feilaisi', 'kawagebo', 'yulong', 'lijiang>kunming'];
+const ALL = ['hangzhou', 'kunming', 'lijiang', 'hutiaoxia', 'xgll', 'feilaisi', 'chengdu', 'kawagebo'];
 const SHOTS = {
   // 宽屏：往北偏东 20° 看，路线从右下的丽江斜着走到左上的梅里雪山
   nw: { view: 'nw', size: [2400, 1500], cam: 'lon=99.81&lat=27.38&z=8.6&pitch=64&bearing=20&fov=50&ex=2.6', keys: NW, box: [22, 70, 38, 67], out: [2400, 55, 0.76] },
   // 手机竖屏：往西北看，路线从下往上走进雪山
-  'nw-m': { view: 'nw', size: [1200, 1800], cam: 'lon=99.81&lat=27.47&z=9.04&pitch=64&bearing=325&fov=55&ex=2.6&ks=30&cs=30', keys: NW, box: [26, 74, 30, 78], out: [1080, 55] },
-  // 全程：往东北看，杭州在地平线附近，去程、回程两条航线在那里汇合。云南这段落在框的下沿，框往右上收一点，让开左下角的切换按钮和图例
+  'nw-m': { view: 'nw', size: [1200, 1800], cam: 'lon=99.81&lat=27.47&z=9.04&pitch=64&bearing=325&fov=55&ex=2.6&ks=30', keys: NW, box: [26, 74, 30, 78], out: [1080, 55] },
+  // 全程：往东北看，杭州在地平线附近。云南这段落在框的下沿，框往右上收一点，让开左下角的切换按钮和图例
   all: { view: 'all', size: [2400, 1500], cam: 'lon=106.5&lat=27.6&z=5.9&pitch=62&bearing=60&fov=50&ex=4&globe=1', keys: ALL, box: [30, 70, 38, 62], out: [2400, 55, 0.76] },
   'all-m': { view: 'all', size: [1200, 1800], cam: 'lon=106.5&lat=28.0&z=5.6&pitch=62&bearing=65&fov=55&ex=4&globe=1', keys: ALL, box: [26, 74, 30, 78], out: [1080, 55] },
 };
 // 页面用到的点：站、两座雪山、图外去向的末端和方向点
-const KEEP = /^(hangzhou|kunming|lijiang|hutiaoxia|xgll|feilaisi|yubeng|chengdu|kawagebo|yulong)$|>/;
+const KEEP = /^(hangzhou|kunming|lijiang|hutiaoxia|xgll|feilaisi|chengdu|kawagebo|yulong)$|>/;
 
 const args = process.argv.slice(2), ref = args.includes('--ref');
 const names = args.filter((a) => !a.startsWith('--'));
@@ -69,7 +69,7 @@ for (const name of todo) {
 for (const name of Object.keys(SHOTS)) {
   const d = JSON.parse(readFileSync(`/tmp/map/${name}.json`, 'utf8')), file = `assets/hero-${name}.webp`;
   const v = createHash('sha1').update(readFileSync(new URL(file, ROOT))).digest('hex').slice(0, 8);   // 换图后地址跟着变，老访客不会拿缓存里的旧图配新坐标
-  (data[SHOTS[name].view] ??= {})[name.endsWith('-m') ? 'm' : 'd'] = { img: `${file}?v=${v}`, w: d.size[0], h: d.size[1], at: d.at, line: d.line, fly: d.fly, stub: d.stub, flystub: d.flystub };
+  (data[SHOTS[name].view] ??= {})[name.endsWith('-m') ? 'm' : 'd'] = { img: `${file}?v=${v}`, w: d.size[0], h: d.size[1], at: d.at, line: d.line, fly: d.fly, stub: d.stub };
 }
 const page = new URL('index.html', ROOT), html = readFileSync(page, 'utf8');
 const block = `// <map-data> 由 tools/map/render.mjs 生成，别手改\n  const VIEWS = ${JSON.stringify(data)};\n  // </map-data>`;

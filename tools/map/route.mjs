@@ -3,12 +3,11 @@
 import { writeFileSync } from 'node:fs';
 import { P } from './places.mjs';
 
-// [起, 止, 怎么走]。昆明到丽江是火车，按公路取，走向差不多；出雨崩回香格里拉走来时的路，不另取
+// [起, 止, 怎么走]。昆明到丽江是火车，按公路示意。
 const LEGS = [
   ['kunming', 'lijiang', 'road'],
   ['lijiang', 'qiaotou', 'road'], ['qiaotou', 'hutiaoxia', 'foot'], ['hutiaoxia', 'tina', 'foot'], ['tina', 'xgll', 'road'],
-  ['xgll', 'feilaisi', 'road'], ['feilaisi', 'xidang', 'road'], ['xidang', 'yubeng', 'foot'],
-  ['yubeng', 'shenpu', 'foot'], ['yubeng', 'binghu', 'foot'],
+  ['xgll', 'feilaisi', 'road'],
 ];
 const API = { road: 'https://router.project-osrm.org/route/v1/driving/', foot: 'https://routing.openstreetmap.de/routed-foot/route/v1/foot/' };
 
